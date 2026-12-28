@@ -63,6 +63,7 @@ struct PadEditor: View {
             }
             if layout[s].kind == .brightness { Note(text: "Changes the display your pointer is on.") }
             if layout[s].kind.isLevel { Note(symbol: "arrow.left.and.right", text: "Slide along the edge. Move your finger inwards while sliding for finer steps.") }
+            if layout[s].kind == .track { Note(symbol: "arrow.left.and.right", text: "Slide to choose a time in the music or video that is playing, then lift your finger to jump there. Move inwards for finer steps. Letting go of the key first cancels.") }
             if s == .right, layout[s].kind != .volume { Note(text: "Every ready-made app layout keeps volume here, so your hand always finds it.") }
             if layout[s].kind.needsPermission { PermissionLine(model: model) }
         case .middle:

@@ -1,6 +1,6 @@
 # Macropad privacy policy
 
-Owner: Irfan Abdul Hameed. Last updated: 25 December 2026.
+Owner: Irfan Abdul Hameed. Last updated: 28 December 2026.
 
 Read it on the web: https://irfanabdulhameed.vercel.app/macropad/privacy/
 
@@ -25,6 +25,8 @@ If that file can't be read one day, Macropad keeps a copy of it in the same fold
 - **Which app is in front**, to show the right layout. It also remembers which apps you used since it started, so the Last app action can go back to one. It forgets that list when it quits.
 - **The names of your Shortcuts.** It asks macOS for them only when you choose to run one from the pad, to show you the list.
 - **The volume and brightness** of your Mac and its screens, to change them.
+
+- **What is playing**, only if you put Track position on an edge: the app that plays it, the title, artist, album, length and position. Macropad asks macOS for this once when it starts or when you add the slider, when your finger lands on that edge, and again just before it jumps. It uses it to show the time and to make sure it moves the right track. It is never saved to disk, and it is gone when Macropad quits.
 
 ## What leaves your Mac
 

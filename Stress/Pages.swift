@@ -15,7 +15,7 @@ extension Stress {
     }
 
     static func pages(_ c: String) -> Never {
-        NSApplication.shared.setActivationPolicy(.prohibited); limit(120, "pages \(c)"); noMenus(); let r = Rig(), m = AppModel(store: r.store, engine: r.e), circle = PadShape.circle.map { p(65 + $0.x * 20, 34 + $0.y * 20) }
+        NSApplication.shared.setActivationPolicy(.prohibited); limit(120, "pages \(c)"); noMenus(); let r = Rig(), m = AppModel(store: r.store, engine: r.e), circle = PadShape.circle.map { p(65 + Double($0.x) * 20, 34 + Double($0.y) * 20) }
         func draw(_ s: [CGPoint], _ o: Engine.Origin = .pad) { r.press(); r.began(s[0], 1, o); for q in s.dropFirst() { r.moved(q, 1, o) }; r.send(.ended, o); r.flags = 0; r.pass(0.05); r.look() }
         switch c {
         case "key":      // the first step watches the keyboard, but only what is meant for it
@@ -92,7 +92,7 @@ extension Stress {
     /// The whole app through sleep, screens off and other people signing in, in any order.
     static func life(_ n: Int, _ seed: UInt64) -> Never {
         limit(Double(n) * 0.1 + 60, "sleep and wake"); let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())"; try? FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true); try? #"{"welcomed":true,"menuIcon":false}"#.write(toFile: home + "/settings.json", atomically: true, encoding: .utf8)
-        setenv("MACROPAD_HOME", home, 1); setenv("MACROPAD_LIVE", "1", 1); NSApplication.shared.setActivationPolicy(.prohibited); let a = AppDelegate(), spy = SpyPointer(), fake = FakeLevels(); a.engine = Engine(store: a.store, levels: fake); a.engine.runner.intercept = { _ in }; a.engine.pointer = spy; a.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification)); a.engine.useful = { true }; spin(0.2)
+        setenv("MACROPAD_HOME", home, 1); setenv("MACROPAD_LIVE", "1", 1); NSApplication.shared.setActivationPolicy(.prohibited); let a = AppDelegate(), spy = SpyPointer(), fake = FakeLevels(); a.engine = Engine(store: a.store, levels: fake, media: FakeMedia()); a.engine.runner.intercept = { _ in }; a.engine.pointer = spy; a.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification)); a.engine.useful = { true }; spin(0.2)
         var d = Dice(seed); let c = NSWorkspace.shared.notificationCenter; func say(_ x: Notification.Name) { c.post(name: x, object: nil) }
         let pairs: [(Notification.Name, Notification.Name)] = [(NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification), (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification), (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification)]; var awake = [true, true, true], away = 0, deaf = 0; a.mine = { awake[2] }
         // Nothing may run while nothing can come of it, and nothing may stay on the screen when it stops.
@@ -118,7 +118,7 @@ extension Stress {
         }
         for k in 0..<3 where !awake[k] { say(pairs[k].1) }; spin(1.3); if !a.watcher.running || a.touch.asleep { bad("the pad stays off after the Mac is back", "at the end") }; if spy.down || a.engine.locked { bad("the pointer or the lock stays on", "") }
         if away > 0 { bad("it wakes up while someone else is using the Mac", "\(away) times") }
-        if Levels.stopped > 0 { bad("a test tried to set the real volume or brightness", "\(Levels.stopped) times") }; if fake.sent == 0 { bad("the pretend speakers were never used, so the real ones may have been", "") }
+        if NowPlaying.stopped > 0 { bad("a test tried to move the real music or video", "\(NowPlaying.stopped) times") }; if Levels.stopped > 0 { bad("a test tried to set the real volume or brightness", "\(Levels.stopped) times") }; if fake.sent == 0 { bad("the pretend speakers were never used, so the real ones may have been", "") }
         a.store.config.speed = 1.75; a.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification)); if Store(folder: home).config.speed != 1.75 { bad("a change just before quitting is lost", "") }
         try? FileManager.default.removeItem(atPath: home); finish("sleep and wake", "\(n) changes of state, \(a.touch.starts) times the trackpads were looked for, seed \(seed)")
     }

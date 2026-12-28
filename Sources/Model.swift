@@ -117,17 +117,17 @@ enum Preset { static let keys: [PadAction] = [PadAction("Copy", "doc.on.doc", "c
 // MARK: - Sliders
 
 enum SliderKind: String, Codable, CaseIterable, Identifiable {
-    case none, volume, brightness, keyboardLight, scroll, zoom, tabs, undo, desktops, arrows, custom
+    case none, volume, brightness, keyboardLight, track, scroll, zoom, tabs, undo, desktops, arrows, custom
     var id: String { rawValue }
     var title: String {
-        switch self { case .none: return "Nothing"; case .volume: return "Volume"; case .brightness: return "Screen brightness"; case .keyboardLight: return "Keyboard light"; case .scroll: return "Scroll"; case .zoom: return "Zoom"; case .tabs: return "Switch tabs"; case .undo: return "Undo and redo"; case .desktops: return "Switch desktops"; case .arrows: return "Arrow keys"; case .custom: return "Two shortcuts of your own" }
+        switch self { case .none: return "Nothing"; case .volume: return "Volume"; case .brightness: return "Screen brightness"; case .keyboardLight: return "Keyboard light"; case .track: return "Track position"; case .scroll: return "Scroll"; case .zoom: return "Zoom"; case .tabs: return "Switch tabs"; case .undo: return "Undo and redo"; case .desktops: return "Switch desktops"; case .arrows: return "Arrow keys"; case .custom: return "Two shortcuts of your own" }
     }
-    var short: String { switch self { case .brightness: return "Brightness"; case .keyboardLight: return "Keys light"; case .tabs: return "Tabs"; case .undo: return "Undo"; case .desktops: return "Desktops"; case .arrows: return "Arrows"; case .custom: return "Shortcuts"; default: return title } }
+    var short: String { switch self { case .brightness: return "Brightness"; case .keyboardLight: return "Keys light"; case .track: return "Track"; case .tabs: return "Tabs"; case .undo: return "Undo"; case .desktops: return "Desktops"; case .arrows: return "Arrows"; case .custom: return "Shortcuts"; default: return title } }
     var symbol: String {
-        switch self { case .none: return "circle.dashed"; case .volume: return "speaker.wave.2.fill"; case .brightness: return "sun.max.fill"; case .keyboardLight: return "light.max"; case .scroll: return "arrow.up.and.down"; case .zoom: return "plus.magnifyingglass"; case .tabs: return "square.on.square"; case .undo: return "arrow.uturn.backward"; case .desktops: return "rectangle.split.2x1"; case .arrows: return "arrow.left.and.right"; case .custom: return "keyboard" }
+        switch self { case .none: return "circle.dashed"; case .volume: return "speaker.wave.2.fill"; case .brightness: return "sun.max.fill"; case .keyboardLight: return "light.max"; case .track: return "timeline.selection"; case .scroll: return "arrow.up.and.down"; case .zoom: return "plus.magnifyingglass"; case .tabs: return "square.on.square"; case .undo: return "arrow.uturn.backward"; case .desktops: return "rectangle.split.2x1"; case .arrows: return "arrow.left.and.right"; case .custom: return "keyboard" }
     }
     var isLevel: Bool { [.volume, .brightness, .keyboardLight].contains(self) }
-    var needsPermission: Bool { self != .none && !isLevel }
+    var needsPermission: Bool { self != .none && self != .track && !isLevel }
     /// Finger travel for one step, in millimetres.
     var step: Double { switch self { case .scroll: return 2; case .desktops: return 18; default: return 8 } }
 }
@@ -222,6 +222,7 @@ struct Config: Codable, Equatable {
         var seen = Set<String>(), ids = Set<UUID>(); apps = apps.filter { seen.insert($0.bundle).inserted }
         for i in shapes.indices { shapes[i].samples = Array(shapes[i].samples.filter { $0.count > 1 && $0.allSatisfy { abs($0.x) < 1e6 && abs($0.y) < 1e6 } }.suffix(8)); if !ids.insert(shapes[i].id).inserted { shapes[i].id = UUID() } }
     }
+    var usesTrack: Bool { ([layout] + apps.filter { !$0.off }.map(\.layout)).contains { l in Side.allCases.contains { l[$0].kind == .track } } }
     func app(_ bundle: String?) -> AppLayout? { apps.first { $0.bundle == bundle } }
     var needsPermission: Bool { layout.needsPermission || apps.contains { !$0.off && $0.layout.needsPermission } || shapes.contains { $0.enabled && $0.action.kind.needsPermission } }
 }

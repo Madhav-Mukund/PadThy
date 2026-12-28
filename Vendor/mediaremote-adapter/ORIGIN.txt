@@ -1,0 +1,4 @@
+https://github.com/ungive/mediaremote-adapter
+Commit 9e9dcbe4f05e322a35e818c256b3e960c3a74f28 (27 November 2026), BSD 3-Clause License.
+The files are unchanged. Left out: the CMake files, developer scripts, README and the test client.
+build.sh compiles them into MediaRemoteAdapter.framework, which only /usr/bin/perl loads.

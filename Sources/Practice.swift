@@ -62,6 +62,7 @@ struct LatestLine: View {
         case nil: return ("hand.point.up.left", "What you do shows up here", false)
         case .mapShown: return ("map", "The map is showing", true)
         case .slid(let k, let v): return (k.symbol, "\(k.title) \(Int((v * 100).rounded()))%", true)
+        case .sought(let t): return (SliderKind.track.symbol, "Track position \(Playing.time(t))", true)
         case .stepped(let k): return (k.symbol, k == .custom ? "One step" : "\(k.title), one step", true)
         case .ran(let a): return (a.icon, a.kind == .keys ? "\(a.label), \(a.combo?.title ?? "")" : a.label, true)
         case .drew(let s): return ("scribble.variable", "That's \(Words.a(s.name))", true)

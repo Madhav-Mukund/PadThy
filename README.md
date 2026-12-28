@@ -35,6 +35,12 @@ Brightness follows the screen your pointer is on. **External monitors** work too
 
 An edge can also scroll, zoom, switch tabs, undo, change desktops or dim the keyboard light.
 
+### Move through a song or video
+
+Set an edge to **Track position** to move through whatever is playing. Slide to choose a time, then lift your finger to jump there. Nothing jumps while you slide, and letting go of the key first cancels.
+
+In anything longer than ten minutes, the slide gets faster the further you go. Move your finger inwards for finer steps. It needs a player that tells macOS what it's playing and lets other apps change the position. Live streams don't work.
+
 ## Draw a shape to do something
 
 <img src="docs/images/mac-trackpad-shapes-you-draw.png" width="100%" alt="Four trackpad gestures that work from the start: a circle opens Mission Control, a tick opens Notes, a roof shows the app's windows, and a corner shows the desktop">
@@ -83,7 +89,7 @@ A short introduction then takes you through the key, an edge, the map and your f
 | No permission needed | Needs the Accessibility permission |
 |---|---|
 | Volume, mute, screen brightness, keyboard light | Pressing a keyboard shortcut or typing text |
-| Play, next and previous | Scroll, zoom, undo and tab sliders |
+| Play, next, previous and track position | Scroll, zoom, undo and tab sliders |
 | Mission Control, app windows, show desktop, lock screen | The buttons in most ready-made app layouts |
 | Opening an app, file or link, and running a Shortcut | |
 
@@ -138,7 +144,7 @@ Yes. As soon as you press another key, the pad steps aside, so right ⌘ and C s
 <details>
 <summary><b>How much does it slow down my Mac?</b></summary>
 <br>
-Very little. The app is 1.8 MB and uses about 15 MB of memory while it waits, measured on an M4 Mac mini.
+Very little. The app is 2.1 MB and uses about 15 MB of memory while it waits, measured on an M4 Mac mini.
 </details>
 
 <details>
@@ -170,7 +176,7 @@ open Macropad.app
 
 | Command | What it does |
 |---|---|
-| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 252 checks |
+| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 308 checks |
 | `./stress.sh` | Tries to break the app. Hidden, and never touches your settings, sound or screens. Also `quick`, `memory`, `threads` and `cost` |
 | `./dmg.sh` | Packs the app into `dist/Macropad.dmg` |
 | `./pictures.sh` | Draws the pictures on this page from the app's own interface |
@@ -181,4 +187,4 @@ A build of your own is signed only for your Mac, and macOS forgets the Accessibi
 
 [MIT](LICENSE), by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed).
 
-Touch reading, holding the pointer and shape matching build on [HoldPad](https://github.com/Razgas/HoldPad) by Razgas. Monitor brightness follows [m1ddc](https://github.com/waydabber/m1ddc) by waydabber. Both are MIT too, and their notices are in [Licences.txt](Resources/Licences.txt).
+Touch reading, holding the pointer and shape matching build on [HoldPad](https://github.com/Razgas/HoldPad) by Razgas. Monitor brightness follows [m1ddc](https://github.com/waydabber/m1ddc) by waydabber. Both are MIT too. Track position uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the BSD 3-Clause License. All their notices are in [Licences.txt](Resources/Licences.txt).

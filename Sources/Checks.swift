@@ -15,7 +15,7 @@ enum SelfTest {
         var passed = 0, failed = 0
         func check(_ ok: Bool, _ what: String, _ got: Any = "") { if ok { passed += 1 } else { failed += 1; print("FAIL  \(what)  \(got)") } }
         let home = NSTemporaryDirectory() + "macropad-selftest-\(getpid())"; defer { try? FileManager.default.removeItem(atPath: home) }
-        let store = Store(folder: home), runner = Runner(), levels = FakeLevels(), e = Engine(store: store, runner: runner, levels: levels)
+        let store = Store(folder: home), runner = Runner(), levels = FakeLevels(), e = Engine(store: store, runner: runner, levels: levels, media: FakeMedia())
         var log: [String] = [], seen: [Outcome] = [], ticks: [Bool] = [], said: [String] = [], now = Date(timeIntervalSince1970: 1_000_000), front = "com.example.none"
         runner.intercept = { log.append($0) }; runner.allowed = { false }; e.pointer = nil; e.clock = { now }; e.frontmost = { front }; e.happened = { seen.append($0) }; e.tick = { ticks.append($0) }; e.announce = { said.append($0) }
         let size = Pad.practice, R = 0x10 as UInt64
@@ -71,6 +71,8 @@ enum SelfTest {
         levels.values[.brightness] = nil; stroke(line(p(2, 10), p(2, 30))); check(e.hud.state == .unavailable("Brightness", "sun.max.fill", "Not available here"), "says why when a screen can't be dimmed", e.hud.state); levels.values[.brightness] = 0.5
         store.config.speed = 2; levels.values[.volume] = 0.2; stroke(line(p(128, 20), p(128, 30))); check(abs((levels.values[.volume]! - 0.2) / coarse - 2) < 0.02, "slider speed setting"); store.config.speed = 1
 
+        MediaTest.run(check)
+
         // Buttons
         clear(); stroke([p(65, 80)]); check(log == ["playPause"] && e.hud.state == .done("Play/Pause", "playpause.fill"), "a tap runs the button", log)
         clear(); stroke(line(p(10, 80), p(120, 80))); check(log == ["nextTrack"] && ticks.filter { !$0 }.count == 2, "slide across and lift on another", log)
@@ -79,7 +81,7 @@ enum SelfTest {
 
         // Shapes
         func at(_ s: [CGPoint], _ c: CGPoint = CGPoint(x: 45, y: 15), _ k: Double = 36) -> [CGPoint] { Recognizer.resample(s).map { p(c.x + $0.x * k, c.y + $0.y * k) } }
-        let circle = at(PadShape.circle.map { p(($0.x + 1) / 2, ($0.y + 1) / 2) })
+        let circle = at(PadShape.circle.map { p((Double($0.x) + 1) / 2, (Double($0.y) + 1) / 2) })
         for (i, s) in PadShape.starters.enumerated() where i > 0 { clear(); stroke(at(s.samples[0])); check(seen.first == .drew(store.config.shapes[i]), "\(s.name) is recognised", seen) }
         clear(); stroke(circle); check(log == ["missionControl"], "a circle opens Mission Control", log); clear(); stroke(circle.reversed()); check(log == ["missionControl"], "the other way round too", log)
         clear(); stroke(Array(circle[12...] + circle[..<12])); check(log == ["missionControl"], "and from any starting point", log)
@@ -153,10 +155,11 @@ enum SelfTest {
     static func run(_ dir: String) {
         Kit.flat = true; try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let home = NSTemporaryDirectory() + "macropad-snapshots-\(getpid())"; defer { try? FileManager.default.removeItem(atPath: home) }
-        func make(_ edit: (inout Config) -> Void = { _ in }) -> (Store, Engine, AppModel) { try? FileManager.default.removeItem(atPath: home); let s = Store(folder: home); var c = Config(); c.welcomed = true; edit(&c); s.config = c; let r = Runner(); r.intercept = { _ in }; let e = Engine(store: s, runner: r, levels: FakeLevels()); let m = AppModel(store: s, engine: e); m.allowed = false; return (s, e, m) }
+        func make(_ edit: (inout Config) -> Void = { _ in }) -> (Store, Engine, AppModel) { try? FileManager.default.removeItem(atPath: home); let s = Store(folder: home); var c = Config(); c.welcomed = true; edit(&c); s.config = c; let r = Runner(); r.intercept = { _ in }; let e = Engine(store: s, runner: r, levels: FakeLevels(), media: FakeMedia()); let m = AppModel(store: s, engine: e); m.allowed = false; return (s, e, m) }
         let tick = at(PadShape.starters[1].samples[0]), safari = Template.all[0].layout, figma = Template.all[8].layout
         let states: [(String, HUDState, PadLayout, [CGPoint])] = [
             ("map", .map, PadLayout(), []), ("map-safari", .map, safari, []), ("map-figma", .map, figma, []), ("level", .level(PadSlider(.volume), 0.64, fine: false), PadLayout(), []), ("level-fine", .level(PadSlider(.brightness), 0.425, fine: true), PadLayout(), []), ("level-zero", .level(PadSlider(.volume), 0, fine: false), PadLayout(), []), ("level-full", .level(PadSlider(.volume), 1, fine: false), PadLayout(), []), ("level-asking", .level(PadSlider(.brightness), nil, fine: false), PadLayout(), []),
+            ("track", .track(PadSlider(.track), 754, of: 2700, fine: false), PadLayout(), []), ("track-long", .track(PadSlider(.track), 5025, of: 11275, fine: true), PadLayout(), []), ("track-asking", .track(PadSlider(.track), nil, of: 0, fine: false), PadLayout(), []), ("track-none", .unavailable("Track", "timeline.selection", "Nothing is playing"), PadLayout(), []),
             ("steps", .steps(PadSlider(.tabs), up: true, count: 3, fine: false), safari, []), ("steps-start", .steps(figma.left, up: nil, count: 0, fine: false), figma, []), ("buttons", .buttons(1, cancelling: false), PadLayout(), []), ("buttons-five", .buttons(3, cancelling: false), figma, []), ("buttons-cancel", .buttons(1, cancelling: true), PadLayout(), []), ("done", .done("Play/Pause", "playpause.fill"), PadLayout(), []), ("drawing", .drawing, PadLayout(), Array(tick.prefix(34))), ("matched", .matched(PadShape.starters[0]), PadLayout(), []),
             ("unsure", .unsure(PadShape.starters[1], nil), PadLayout(), tick.map { CGPoint(x: $0.x, y: $0.y * 0.55 + 14) }), ("unsure-two", .unsure(PadShape.starters[1], PadShape.starters[3]), PadLayout(), tick), ("unsure-none", .unsure(nil, nil), PadLayout(), tick), ("permission", .permission("Back"), PadLayout(), []), ("unavailable", .unavailable("Brightness", "sun.max.fill", "This monitor doesn't answer. Turn on DDC/CI in its own menu"), PadLayout(), []), ("locked", .locked, PadLayout(), [])]
         for dark in [false, true] {
@@ -170,6 +173,7 @@ enum SelfTest {
         page("practice-connected", .practice) { $0.apps = all } _: { m in m.connected = true; m.outcome = (1, .slid(.volume, 0.64)) }; page("apps-empty", .apps); page("shapes-empty", .shapes) { $0.shapes = [] }; page("general-permission", .general) { $0.apps = all }; page("shapes-new-stroke", .shapes) { _ in } _: { $0.newStroke = tick }; page("feel-connected", .feel) { $0.key = .fn; $0.place = .off } _: { $0.connected = true; $0.held = true }
         func bare<V: View>(_ name: String, _ w: CGFloat, dark: Bool = false, _ f: (AppModel, Store) -> V) { let (s, _, m) = make { $0.apps = all }; Picture.save(f(m, s).padding(20).frame(width: w).fixedSize(horizontal: false, vertical: true).background(Color(nsColor: .windowBackgroundColor)), size: nil, dark: dark, to: "\(dir)/part-\(name).png") }
         for (n, z) in [("button", Zone.button(1)), ("edge", .side(.right)), ("middle", .middle), ("none", nil)] as [(String, Zone?)] { bare("editor-\(n)", 640) { m, s in PadEditor(model: m, store: s, layout: .constant(PadLayout()), selected: z) } }
+        bare("editor-track", 640) { m, s in var l = PadLayout(); l.bottom = PadSlider(.track); return PadEditor(model: m, store: s, layout: .constant(l), selected: .side(.bottom)) }
         bare("editor-custom", 640, dark: true) { m, s in PadEditor(model: m, store: s, layout: .constant(Template.all[9].layout), selected: .side(.bottom)) }; bare("editor-keys", 640) { m, s in PadEditor(model: m, store: s, layout: .constant(safari), selected: .button(3)) }; bare("editor-eight", 640) { m, s in var l = safari; l.buttons += figma.buttons.prefix(3); return PadEditor(model: m, store: s, layout: .constant(l), selected: .button(6)) }
         bare("app-edit", 640) { m, s in AppsPage(model: m, store: s, editing: "com.figma.Desktop") }; bare("shape-open", 640) { m, s in ShapesPage(model: m, store: s, open: s.config.shapes[1].id) }; bare("shapes-tried", 640) { m, s in ShapesPage(model: m, store: s, tried: tick) }; bare("shapes-refused", 640) { m, s in ShapesPage(model: m, store: s, tried: [CGPoint(x: 20, y: 30), CGPoint(x: 90, y: 40)]) }
         bare("teach-start", 640) { m, s in Teach(model: m, store: s) {} }; bare("teach-one", 640) { m, s in Teach(model: m, store: s, samples: [tick]) {} }; bare("teach-done", 640) { m, s in Teach(model: m, store: s, samples: [tick, tick, tick], name: "Swoosh") {} }

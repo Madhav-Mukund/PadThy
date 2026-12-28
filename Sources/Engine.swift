@@ -6,6 +6,7 @@ enum HUDState: Equatable {
     case hidden, map
     case level(PadSlider, Double?, fine: Bool)
     case steps(PadSlider, up: Bool?, count: Int, fine: Bool)
+    case track(PadSlider, Double?, of: Double, fine: Bool)      // where a lift would go to, and the length, in seconds
     case buttons(Int, cancelling: Bool)
     case done(String, String)
     case drawing
@@ -32,13 +33,13 @@ enum Pad { /// A trackpad of a common laptop size, used when none is connected.
     static let practice = CGSize(width: 130, height: 82) }
 
 /// What just happened, for the first run and the practice page.
-enum Outcome: Equatable { case mapShown, slid(SliderKind, Double), stepped(SliderKind), ran(PadAction), drew(PadShape), unsure, cancelled, needsPermission }
+enum Outcome: Equatable { case mapShown, slid(SliderKind, Double), sought(Double), stepped(SliderKind), ran(PadAction), drew(PadShape), unsure, cancelled, needsPermission }
 
 /// Turns finger movement into levels, presses and shapes. Main thread only.
 /// The real trackpad and the practice pad both come through here, so practice behaves like the real thing.
 final class Engine: ObservableObject {
     enum Origin { case pad, practice }
-    let store: Store, hud = HUDModel(), runner: Runner, levels: LevelSource
+    let store: Store, hud = HUDModel(), runner: Runner, levels: LevelSource, media: MediaSource
     @Published private(set) var locked = false
     /// Practice pretends to be inside this app. Nil means the layout for everywhere.
     @Published var pretend: String?
@@ -72,14 +73,19 @@ final class Engine: ObservableObject {
     private struct Session {
         var id: Int, origin: Origin, zone: Zone, layout: PadLayout, geo: PadGeometry, finger: Int32, last: CGPoint, start: CGPoint, path: [CGPoint]
         var level: Double?, pending = 0.0, blocked = false, carry = 0.0, fine = false, count = 0, up: Bool?, engaged = false, chosen = 0, away = false, atEnd = false, teaching = false
+        var track: Playing?, from = 0.0, target = 0.0, slid = Slide()
     }
     /// A slide that ended before the monitor had answered. It is carried out when the answer comes, unless that takes too long.
     private var owed: (id: Int, slider: PadSlider, change: Double, until: Date)?
+    /// The same for the track position. Each is one gesture of its own, so each has its own jump.
+    private var owedTracks: [Int: (slider: PadSlider, change: Slide, until: Date)] = [:]
+    /// Players go on giving the old position for a moment after a jump.
+    private var jumped: (track: Playing, to: Double, at: Date)?
     private var s: Session?, serial = 0, watchdog: Timer?, lastFrame = Steady.now, hide: DispatchWorkItem?
     var busy: Bool { s != nil }
 
-    init(store: Store, runner: Runner = Runner(), levels: LevelSource = Levels()) {
-        self.store = store; self.runner = runner; self.levels = levels
+    init(store: Store, runner: Runner = Runner(), levels: LevelSource = Levels(), media: MediaSource = NowPlaying()) {
+        self.store = store; self.runner = runner; self.levels = levels; self.media = media
         runner.pressed = { [weak self] in self.map { $0.ownPress = $0.clock() } }
     }
     private var c: Config { store.config }
@@ -166,7 +172,7 @@ final class Engine: ObservableObject {
                 show(.level(k, nil, fine: false)); let id = serial
                 levels.begin(k.kind) { [weak self] r in guard let self else { return }; guard self.s?.id == id else { return self.settle(id, r) }
                     switch r { case .ready(let v): self.s!.level = v.isFinite ? min(1, max(0, v)) : 0; let p = self.s!.pending; self.s!.pending = 0; self.change(p); case .none(let why): self.s!.blocked = true; self.show(.unavailable(k.label, k.kind.symbol, why)) } }
-            } else { show(.steps(k, up: nil, count: 0, fine: false)) }
+            } else if k.kind == .track { readTrack(k) } else { show(.steps(k, up: nil, count: 0, fine: false)) }
         case .button(let i): n.chosen = i; s = n; show(.buttons(i, cancelling: false))
         case .middle: clear()      // whatever was still showing has lost its timer
         }
@@ -197,10 +203,10 @@ final class Engine: ObservableObject {
         switch n.zone {
         case .side(let side):
             let r = n.geo.rect(n.zone), away = side == .left ? f.at.x - r.maxX : side == .right ? r.minX - f.at.x : f.at.y - r.maxY, v = Self.speed(away)
-            n.fine = v < 0.7; s = n
+            n.fine = v < 0.7; if abs(side == .bottom ? f.at.x - n.start.x : f.at.y - n.start.y) > 1 { n.engaged = true }; s = n
             let d = (side == .bottom ? f.at.x - was.x : f.at.y - was.y) * v * c.speed, k = n.layout[side]
             if n.blocked { return }
-            if k.kind.isLevel { change(d / (side == .bottom ? r.width : r.height) * 1.25) } else { steps(k, d) }
+            if k.kind.isLevel { change(d / (side == .bottom ? r.width : r.height) * 1.25) } else if k.kind == .track { let l = side == .bottom ? r.width : r.height, o = side == .bottom ? n.start.x : n.start.y, a = side == .bottom ? was.x : was.y, b = side == .bottom ? f.at.x : f.at.y; slideTrack(Slide(from: (a - o) / l, to: (b - o) / l, speed: v) * c.speed) } else { steps(k, d) }
         case .button:
             let r = n.geo.rect(.button(0)), i = min(n.layout.buttons.count - 1, max(0, Int(f.at.x / r.width))), away = f.at.y < r.minY - 8
             if i != n.chosen || away != n.away { if !away { tick(false) }; n.chosen = i; n.away = away; show(.buttons(i, cancelling: away)) }
@@ -236,6 +242,7 @@ final class Engine: ObservableObject {
         guard let n = s else { return }
         finish()
         switch n.zone {
+        case .side(let side) where n.layout[side].kind == .track: liftTrack(n, n.layout[side])
         case .side(let side):
             if n.level == nil, n.pending != 0, !n.blocked { owed = (n.id, n.layout[side], n.pending, clock().addingTimeInterval(1.5)); hideSoon(1.5) }
             else if n.blocked { hideSoon(hud.state.isPermission ? 4 : 2) } else { hideSoon(0.8); let k = n.layout[side]; if let v = n.level { announce("\(k.label), \(Int((v * 100).rounded())) percent") } else if n.count > 0 { announce(k.label) } }
@@ -248,6 +255,56 @@ final class Engine: ObservableObject {
             else { lastStroke = n.path; show(.unsure(v.nearest, v.second)); happened(.unsure); announce("Shape not recognised"); hideSoon(5) }
         }
     }
+    // MARK: Track position
+
+    /// Levels change while the finger moves. This only shows where it would go, and jumps once, on lift.
+    private func readTrack(_ k: PadSlider) {
+        show(.track(k, nil, of: 0, fine: false)); let id = serial
+        media.read { [weak self] r in
+            guard let self else { return }; guard var n = self.s, n.id == id else { return self.settleTrack(id, r) }
+            switch r {
+            case .ready(let t): let t = self.caughtUp(t), p = n.slid; n.track = t; n.from = t.position; n.target = t.position; n.slid = Slide(); self.s = n; self.slideTrack(p)
+            case .none(let why): n.blocked = true; self.s = n; self.show(.unavailable(k.label, k.kind.symbol, why))
+            }
+        }
+    }
+    private func slideTrack(_ d: Slide) {
+        guard var n = s, case .side(let side) = n.zone else { return }
+        guard let t = n.track else { n.slid = n.slid + d; s = n; return }
+        let old = n.target, new = t.clamp(old + t.reach(d)), felt = n.carry; n.carry += d.near + d.fine / 4; let end = new != old && (new == 0 || new == t.clamp(.greatestFiniteMagnitude)); n.target = new
+        if n.engaged, new != old { if end && !n.atEnd { tick(true) } else if floor(n.carry * 16) != floor(felt * 16) { tick(false) } }
+        if new != old { n.atEnd = end }; s = n; show(.track(n.layout[side], n.engaged ? new : n.from, of: t.duration, fine: n.fine))
+    }
+    private func liftTrack(_ n: Session, _ k: PadSlider) {
+        if n.blocked { return hideSoon(2) }
+        let until = clock().addingTimeInterval(1.5)
+        guard let t = n.track else { guard n.engaged, n.slid != Slide() else { return clear() }; owedTracks[n.id] = (k, n.slid, until); return hideSoon(1.5) }
+        // Resting a finger shows the time and leaves it alone.
+        guard n.engaged, abs(n.target - n.from) >= 0.5 else { return hideSoon(0.8) }
+        jump(k, t, n.target, until)
+    }
+    private func settleTrack(_ id: Int, _ r: MediaResult) {
+        guard let o = owedTracks.removeValue(forKey: id), clock() < o.until, c.on else { return }
+        switch r {
+        case .ready(let t): let t = caughtUp(t), to = t.clamp(t.position + t.reach(o.change)); if abs(to - t.position) >= 0.5 { jump(o.slider, t, to, o.until) }
+        case .none(let why): if s == nil { show(.unavailable(o.slider.label, o.slider.kind.symbol, why)); hideSoon(2) }
+        }
+    }
+    private func jump(_ k: PadSlider, _ t: Playing, _ to: Double, _ until: Date) {
+        let at = clock(), turn = serial; jumped = (t, to, at)
+        if s == nil { show(.track(k, to, of: t.duration, fine: false)); hideSoon(0.8); announce("\(k.label), \(Playing.time(to))") }
+        happened(.sought(to))
+        media.seek(to, in: t, within: until.timeIntervalSince(at)) { [weak self] why in
+            guard let self, let why else { return }; if self.jumped?.at == at { self.jumped = nil }
+            if self.s == nil, self.serial == turn { self.show(.unavailable(k.label, k.kind.symbol, why)); self.announce("\(k.label). \(why)"); self.hideSoon(2) }
+        }
+    }
+    /// Right after a jump, a second slide starts from where the first one went, not from the old position.
+    private func caughtUp(_ t: Playing) -> Playing {
+        guard let j = jumped, j.track.same(t) else { return t }; let gone = clock().timeIntervalSince(j.at); guard gone < 2 else { return t }
+        let there = j.to + gone * t.rate; guard abs(t.position - there) > 2 else { return t }; var t = t; t.position = min(t.duration, max(0, there)); return t
+    }
+
     private func perform(_ a: PadAction, _ origin: Origin, shape: PadShape? = nil) {
         switch runner.run(a, practice: origin == .practice) {
         case nil: tick(true); show(shape.map { .matched($0) } ?? .done(a.label, a.icon)); happened(.ran(a)); announce(a.label); hideSoon(shape == nil ? 0.8 : 1.3)
@@ -281,7 +338,7 @@ final class Engine: ObservableObject {
 }
 extension HUDState {
     /// States of one kind update in place. A change of kind crossfades.
-    var kind: Int { switch self { case .hidden: return 0; case .map: return 1; case .level: return 2; case .steps: return 3; case .buttons: return 4; case .done: return 5; case .drawing: return 6; case .matched: return 7; case .unsure: return 8; case .permission: return 9; case .unavailable: return 10; case .locked: return 11 } }
+    var kind: Int { switch self { case .hidden: return 0; case .map: return 1; case .level: return 2; case .steps: return 3; case .buttons: return 4; case .done: return 5; case .drawing: return 6; case .matched: return 7; case .unsure: return 8; case .permission: return 9; case .unavailable: return 10; case .locked: return 11; case .track: return 12 } }
     var isPermission: Bool { if case .permission = self { return true }; return false }
     var hasButtons: Bool { switch self { case .unsure, .permission: return true; default: return false } }
 }

@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         watcher.tick = { [weak self] l, t in guard let self else { return }; self.engine.look(l, t); if self.model.windows > 0 { let h = self.store.config.key.isAlone(l.flags); if self.model.held != h { self.model.held = h } } }
         model.openSettings = { [weak self] in self?.showSettings(.practice) }; model.firstRunInFront = { [weak self] in self?.welcome.window?.isKeyWindow ?? false }; model.firstSteps = { [weak self] in self?.settings.close(); self?.showWelcome() }
         touch.start(); touch.watchConnections(); syncWatcher()
-        store.changed = { [weak self] in self?.engine.syncGate(); self?.syncItem(); self?.syncWatcher() }; syncItem(); watchSystem()
+        store.changed = { [weak self] in self?.engine.syncGate(); self?.syncItem(); self?.syncWatcher(); self?.warmMedia() }; warmMedia(); syncItem(); watchSystem()
         if !store.config.welcomed { showWelcome() } else if !touch.connected, !openedAtLogin, env["MACROPAD_LIVE"] == nil { showSettings(.practice) }
         if CommandLine.arguments.contains("--livecheck") { LiveCheck.run(self) }
     }
@@ -64,6 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for s in [SIGTERM, SIGINT, SIGHUP] { signal(s, SIG_IGN); let d = DispatchSource.makeSignalSource(signal: s, queue: .main); d.setEventHandler { NSApp.terminate(nil) }; d.resume(); signals.append(d) }
         for s in [SIGSEGV, SIGBUS, SIGILL, SIGABRT, SIGTRAP, SIGFPE] { signal(s) { n in CGAssociateMouseAndMouseCursorPosition(1); signal(n, SIG_DFL); raise(n) } }
     }
+
+    /// Only for someone who has put the track position on an edge.
+    private func warmMedia() { if store.config.usesTrack { engine.media.warm() } }
 
     // MARK: Menu bar
     private func syncItem() {
@@ -124,6 +127,8 @@ let args = CommandLine.arguments
 #if STRESS
 if let i = args.firstIndex(of: "--stress"), args.count > i + 1 { Stress.run(args[i + 1], Array(args.dropFirst(i + 2))) }
 #endif
+if args.contains("--selftest") || args.contains("--snapshot") || args.contains("--livecheck") { NowPlaying.live = false }
+if args.contains("--mediacheck") { MediaCheck.run(); exit(0) }
 if args.contains("--selftest") { exit(SelfTest.run()) }
 if args.contains("--screencheck") { ScreenCheck.run(); exit(0) }
 if let i = args.firstIndex(of: "--snapshot"), args.count > i + 1 { NSApplication.shared.setActivationPolicy(.prohibited); MainActor.assumeIsolated { Snapshots.run(args[i + 1]) }; exit(0) }

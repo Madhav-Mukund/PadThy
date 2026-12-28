@@ -47,11 +47,11 @@ enum Stress {
 
     /// An engine with nothing real behind it.
     final class Rig {
-        let store: Store, runner = Runner(), levels = FakeLevels(), pointer = SpyPointer(), e: Engine
+        let store: Store, runner = Runner(), levels = FakeLevels(), media = FakeMedia(), pointer = SpyPointer(), e: Engine
         var now = Date(timeIntervalSince1970: 1_000_000), front = "none", log: [String] = [], allowed = true, waiting: [(Date, DispatchWorkItem)] = []
         var flags: UInt64 = 0, keys: UInt32 = 5, clicks: UInt32 = 1, mouse = CGPoint.zero
         init(folder: String = "/dev/null/none") {
-            store = Store(folder: folder); e = Engine(store: store, runner: runner, levels: levels)
+            store = Store(folder: folder); e = Engine(store: store, runner: runner, levels: levels, media: media)
             runner.intercept = { [unowned self] in log.append($0) }; runner.allowed = { [unowned self] in allowed }; e.pointer = pointer; e.clock = { [unowned self] in now }; e.frontmost = { [unowned self] in front }
             e.later = { [unowned self] t, w in waiting.append((now.addingTimeInterval(t), w)) }; levels.values[.keyboardLight] = 0.3
         }
@@ -63,7 +63,7 @@ enum Stress {
         func press(_ f: UInt64 = Stress.R) { flags = f; pass(0.03); look(); pass(0.03); look() }
         /// Key up, finger up, ten quiet seconds. Everything must be back to nothing.
         func quiet(_ note: @autoclosure () -> String) {
-            send(.ended); send(.ended, .practice); flags = 0; for _ in 0..<40 { pass(0.25); look() }; for f in levels.late { f() }; levels.late = []; pass(1); look()
+            send(.ended); send(.ended, .practice); flags = 0; for _ in 0..<40 { pass(0.25); look() }; for f in levels.late { f() }; levels.late = []; media.answer(); pass(1); look()
             if e.hud.state != .hidden { Stress.bad("indicator stuck", "\(e.hud.state) \(note())") }; if e.locked { Stress.bad("lock stuck", note()) }; if e.held { Stress.bad("key stuck", note()) }; if e.busy { Stress.bad("touch stuck", note()) }; if pointer.down { Stress.bad("pointer frozen", note()) }
         }
     }
@@ -79,7 +79,7 @@ enum Stress {
     static func fuzz(_ n: Int, _ seed: UInt64) -> Never {
         var d = Dice(seed); let r = Rig(), e = r.e, size = Pad.practice; var trail: [String] = [], actions = 0, touches = 0, quiets = 0
         // What a touch is allowed to do, worked out here and not asked from the engine.
-        var origin = Engine.Origin.pad, touching = false, spoiled = false, at = p(0, 0), id: Int32 = 1, ran = 0, two = false
+        var origin = Engine.Origin.pad, touching = false, spoiled = false, at = p(0, 0), id: Int32 = 1, ran = 0, two = false, lifts = 0, still = 0
         func note(_ s: String) { trail.append(s); if trail.count > 14 { trail.removeFirst() } }
         func where_() -> String { "seed \(seed): " + trail.joined(separator: " > ") }
         r.runner.intercept = { a in
@@ -98,9 +98,9 @@ enum Stress {
                 if d.chance(0.03) { at = p(d.real(-20, 150), d.real(-20, 100)) } else { at = p(at.x + d.gauss() * 4, at.y + d.gauss() * 4) }
                 note("move \(Int(at.x)),\(Int(at.y))"); r.moved(at, id, origin)
             case 34..<48:     // finger down
-                r.send(.ended, origin); origin = d.chance(0.75) ? .pad : .practice; touching = true; spoiled = false; two = false; ran = 0; touches += 1; id = Int32(d.roll(5)); at = d.chance(0.6) ? d.pick([p(3, 30), p(127, 40), p(65, 80), p(10, 80), p(65, 3), p(65, 40)]) : p(d.real(0, size.width), d.real(0, size.height))
+                lifts += 1; r.send(.ended, origin); origin = d.chance(0.75) ? .pad : .practice; touching = true; spoiled = false; two = false; ran = 0; touches += 1; id = Int32(d.roll(5)); at = d.chance(0.6) ? d.pick([p(3, 30), p(127, 40), p(65, 80), p(10, 80), p(65, 3), p(65, 40)]) : p(d.real(0, size.width), d.real(0, size.height))
                 note("down \(origin) \(Int(at.x)),\(Int(at.y))"); r.began(at, id, origin)
-            case 48..<60: note("up"); r.send(.ended, origin); touching = false; spoiled = true
+            case 48..<60: note("up"); lifts += 1; r.send(.ended, origin); touching = false; spoiled = true
             case 60..<63: note("two fingers"); if touching { two = true; r.send(.moved([Finger(id: id, at: at), Finger(id: 9, at: p(60, 40))]), origin); spoiled = true }
             case 63..<65: note("cancel"); r.send(.cancelled, origin); spoiled = true
             case 65: note("other finger"); if touching { r.moved(at, 77, origin); spoiled = true }
@@ -109,8 +109,8 @@ enum Stress {
             case 76: r.clicks &+= 1; note("click"); r.look()
             case 77: r.mouse = p(d.real(0, 2000), d.real(0, 1000)); r.look()
             case 78..<88: r.pass(d.pick([0.008, 0.03, 0.1, 0.4, 0.6, 1, 9])); r.look(); if !r.pointer.down && origin == .pad && !e.busy { spoiled = spoiled || !touching }
-            case 88: r.levels.slow.toggle(); note("slow monitor \(r.levels.slow)")
-            case 89..<92: if !r.levels.late.isEmpty { note("late reply"); r.levels.late.remove(at: d.roll(r.levels.late.count))() }
+            case 88: if d.chance(0.5) { r.media.slow.toggle() }; let long = d.chance(0.5) ? 200.0 : 9000; if d.chance(0.5) { r.media.now = d.chance(0.2) ? .none(NowPlaying.nothing) : .ready(Playing(app: d.pick(["a", "b"]), title: d.pick(["x", "y"]), duration: long, position: d.real(0, long))) }; r.levels.slow.toggle(); note("slow monitor \(r.levels.slow)")
+            case 89..<92: if !r.media.late.isEmpty { note("late position"); r.media.late.remove(at: 0)() }; if !r.levels.late.isEmpty { note("late reply"); r.levels.late.remove(at: d.roll(r.levels.late.count))() }
             case 92: let v = d.pick([nil, 0, 1, 0.5]); note("level \(v as Any)"); r.levels.values[.brightness] = v
             case 93: r.allowed.toggle(); r.front = d.pick(["none", "a", "b"])
             case 94..<97:
@@ -118,18 +118,20 @@ enum Stress {
                 switch d.roll(9) { case 0: c.layout = layout(&d); case 1: c.on = d.chance(0.8); case 2: c.key = d.chance(0.8) ? .rightCommand : .rightOption; case 3: c.map = d.pick(MapDelay.allCases); case 4: c.speed = d.real(0.5, 2); case 5: c.sizes = PadSizes(side: d.real(8, 25), top: d.real(10, 26), bottom: d.real(8, 20)); case 6: c.apps = (0..<d.roll(3)).map { AppLayout(bundle: ["a", "b"][$0], name: "A", layout: layout(&d), off: d.chance(0.3)) }; case 7: c.oneHand.toggle(); default: c.shapes = d.chance(0.2) ? [] : PadShape.starters }
                 note("settings"); r.store.config = c; if !c.on { e.unlock(); e.cancel(); spoiled = true }
             case 97: note("teach"); e.startTeaching(who) { _, _ in }; case 98: note("stop teaching"); e.stopTeaching(who)
-            default: note("double tap"); r.send(.ended, origin); spoiled = true; for f in [R, 0, R, 0] as [UInt64] { r.flags = f; r.pass(0.05); r.look() }
+            default: note("double tap"); lifts += 1; r.send(.ended, origin); spoiled = true; for f in [R, 0, R, 0] as [UInt64] { r.flags = f; r.pass(0.05); r.look() }
             }
             // Always true, whatever just happened.
+            if r.media.asked > lifts { bad("more jumps than lifts", where_()); r.media.asked = lifts }; if let t = r.media.seeks.last, !(t.isFinite && t >= 0 && t <= 9000) { bad("jumped outside the track", "\(t) \(where_())") }
+            if e.busy, touching, k < 34, r.media.asked != still { bad("jumped while the finger moved", where_()) }; still = r.media.asked
             if r.pointer.wrong > 0 { bad("pointer held twice, or moved while free", where_()); r.pointer.wrong = 0 }
             if r.pointer.down != (e.busy && e.lastOrigin == .pad) { bad("pointer hold doesn't match the touch", "\(r.pointer.down) \(e.busy) \(where_())") }
             for (s, v) in r.levels.values where !(v.isFinite && v >= 0 && v <= 1) { bad("level out of range", "\(s) \(v) \(where_())") }
             if case .buttons(let b, _) = e.hud.state, b >= e.hud.layout.buttons.count { bad("indicator points past the last button", where_()) }
             if e.hud.state == .map, !e.held { bad("map without the key", where_()) }
             if two, e.busy, !spoiled { bad("touch went on with two fingers", where_()) }
-            if i % 300 == 299 { note("quiet"); r.quiet(where_()); quiets += 1; r.log = []; touching = false; spoiled = true }
+            if i % 300 == 299 { note("quiet"); r.quiet(where_()); quiets += 1; lifts += 2; r.log = []; touching = false; spoiled = true }
         }
-        finish("random use", "\(n) events, \(touches) touches, \(actions) actions, \(r.pointer.holds) pointer holds, \(quiets) rests, seed \(seed)")
+        finish("random use", "\(n) events, \(touches) touches, \(actions) actions, \(r.pointer.holds) pointer holds, \(r.media.seeks.count) jumps, \(quiets) rests, seed \(seed)")
     }
 
     // MARK: Exact situations
@@ -156,7 +158,7 @@ enum Stress {
         // The same, for each kind of thing that can still be on screen when the next touch starts.
         for draw in [true, false] { for first in [p(127, 30), p(65, 80), p(3, 30)] { r = Rig(); r.store.config.layout.draw = draw; r.press(); r.began(first); r.moved(p(first.x, first.y - 3)); r.send(.ended); r.pass(0.3); r.began(p(65, 40)); r.pass(0.05); r.send(.ended); r.flags = 0; for _ in 0..<40 { r.pass(0.25); r.look() }; if r.e.hud.state != .hidden { bad("a tap in the middle after using a part leaves the indicator up", "drawing \(draw), \(r.e.hud.state)") } } }
         // The clock in the menu bar may jump. The one used for waiting may not.
-        let c0 = Engine(store: Store(folder: "/dev/null/none"), runner: Runner(), levels: FakeLevels()).clock(); if abs(c0.timeIntervalSince(Date())) < 86400 { bad("waiting depends on the clock in the menu bar", "\(c0)") }; var prev = Steady.now; for _ in 0..<100000 { let n = Steady.now; if n < prev { bad("time went backwards", "") }; prev = n }
+        let c0 = Engine(store: Store(folder: "/dev/null/none"), runner: Runner(), levels: FakeLevels(), media: FakeMedia()).clock(); if abs(c0.timeIntervalSince(Date())) < 86400 { bad("waiting depends on the clock in the menu bar", "\(c0)") }; var prev = Steady.now; for _ in 0..<100000 { let n = Steady.now; if n < prev { bad("time went backwards", "") }; prev = n }
         // The trackpad list is left alone during sleep and read once after it.
         let z = TouchSource(); z.start(); let n0 = z.starts; z.asleep = true; z.start(); z.start(); if z.starts != n0 { bad("trackpads are restarted during sleep", "") }; z.asleep = false; spin(1); if z.starts != n0 + 1 { bad("a trackpad added during sleep is missed", "\(z.starts - n0)") }; z.stop()
         r = Rig(); for f in [R, 0, R, 0] as [UInt64] { r.flags = f; r.pass(0.08); r.look() }; if !r.e.locked { bad("double tap didn't lock", "") }; for _ in 0..<10 { r.pass(1); r.look() }; if r.e.locked { bad("the lock doesn't end by itself", "") }
@@ -296,7 +298,7 @@ enum Stress {
             for (what, start) in [("sliding", p(127, 40)), ("drawing", p(65, 40))] { let r = Rig(); r.press(); r.began(start); var last = 0.0; for i in 0..<n { let q = p(start.x + sin(Double(i) / 9) * 5, start.y + cos(Double(i) / 9) * 5); if i > n - 50 { last = max(last, ms { r.moved(q) }) } else { r.moved(q) } }; let lift = ms { r.send(.ended) }
                 print(String(format: "      %@ through %d positions: worst of the last moves %.3f ms, lifting %.2f ms", what, n, last, lift)); if last > 4 { bad("a long \(what == "sliding" ? "slide" : "drawing") gets slow", String(format: "%.1f ms a move after %d", last, n)) }; if lift > 100 { bad("lifting after a long line is slow", String(format: "%.0f ms", lift)) } } }
         let line = (0...200).map { p(30 + Double($0) * 0.3, 30 + sin(Double($0) / 10) * 12) }
-        for n in [4, 50, 300] { let s = (0..<n).map { i in PadShape(name: "S\(i)", action: PadAction(.none), samples: (0..<8).map { k in PadShape.circle.map { p($0.x + Double(k) * 0.01, $0.y * (1 + Double(i) * 0.01)) } }) }; let closedLine = PadShape.circle.map { p(65 + $0.x * 20, 40 + $0.y * 14) }
+        for n in [4, 50, 300] { let s = (0..<n).map { i in PadShape(name: "S\(i)", action: PadAction(.none), samples: (0..<8).map { k in PadShape.circle.map { p($0.x + Double(k) * 0.01, $0.y * (1 + Double(i) * 0.01)) } }) }; let closedLine = PadShape.circle.map { p(65 + Double($0.x) * 20, 40 + Double($0.y) * 14) }
             let t = ms { for _ in 0..<5 { _ = Recognizer.judge(closedLine, s, strictness: 0.5) } } / 5, t2 = ms { for _ in 0..<5 { _ = Recognizer.judge(line, s, strictness: 0.5) } } / 5; print(String(format: "      comparing with %d shapes of 8 drawings: %.1f ms closed, %.1f ms open", n, t, t2)); if n == 50, t > 50 { bad("fifty shapes make lifting slow", String(format: "%.0f ms", t)) } }
         let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())", s = Store(folder: home); s.config.shapes = (0..<50).map { i in PadShape(name: "S\(i)", action: PadAction(.none), samples: Array(repeating: Recognizer.resample(PadShape.circle), count: 8)) }; s.config.apps = Template.all.map { AppLayout(bundle: $0.bundle, name: $0.name, layout: $0.layout) }
         var worst = 0.0; for i in 0..<40 { worst = max(worst, ms { s.config.strictness = Double(i) / 40 }) }; let whole = ms { s.flush() }; let kb = ((try? FileManager.default.attributesOfItem(atPath: home + "/settings.json")[.size]) as? Int ?? 0) / 1024; print(String(format: "      a full set-up (%d KB): each change holds the interface up for %.2f ms, writing takes %.0f ms", kb, worst, whole)); if worst > 60 { bad("dragging a control is jerky with many shapes", String(format: "%.0f ms a step", worst)) }; try? FileManager.default.removeItem(atPath: home)

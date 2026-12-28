@@ -44,6 +44,14 @@ struct HUDView: View {
                 }.frame(width: 168 * k, height: 22 * k)
                 Text(v.map { fine ? String(format: "%.1f", $0 * 100) : "\(Int(($0 * 100).rounded()))" } ?? "…").font(.system(size: 15 * k, weight: .semibold).monospacedDigit()).frame(width: 44 * k, alignment: .trailing)
             }.padding(.horizontal, 18 * k).frame(height: 50 * k).transaction { if hud.state.kind == 2 { $0.animation = nil } }
+        case .track(let s, let to, let length, let fine):
+            HStack(spacing: 12 * k) {
+                Image(systemName: s.kind.symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k)
+                GeometryReader { g in
+                    ZStack(alignment: .leading) { Capsule().fill(Color.primary.opacity(0.14)); Capsule().fill(Color.primary.opacity(0.9)).frame(width: length > 0 ? g.size.width * min(1, max(0, (to ?? 0) / length)) : 0) }.frame(height: (fine ? 4 : 8) * k).frame(maxHeight: .infinity)
+                }.frame(width: 150 * k, height: 22 * k)
+                Text(to.map { "\(Playing.time($0)) / \(Playing.time(length))" } ?? "…").font(.system(size: 15 * k, weight: .semibold).monospacedDigit()).lineLimit(1).fixedSize().frame(minWidth: 96 * k, alignment: .trailing)
+            }.padding(.horizontal, 18 * k).frame(height: 50 * k).transaction { if hud.state.kind == 12 { $0.animation = nil } }
         case .steps(let s, let up, let count, _):
             HStack(spacing: 12 * k) {
                 Image(systemName: s.kind.symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k)
