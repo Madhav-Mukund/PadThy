@@ -38,7 +38,7 @@ An edge can also scroll, zoom, switch tabs, undo, change desktops or dim the key
 
 ### Move through a song or video
 
-Set an edge to **Track position** to move through whatever is playing. Slide to choose a time, then lift your finger to jump there. Nothing jumps while you slide, and letting go of the key first cancels.
+Set an edge to **Track position** to move through whatever is playing. Slide to choose a time, then lift your finger to jump there. A mark shows where you started. Nothing jumps while you slide, and letting go of the key first cancels.
 
 In anything longer than ten minutes, the slide gets faster the further you go. Move your finger inwards for finer steps. It needs a player that tells macOS what it's playing and lets other apps change the position. Live streams don't work.
 
@@ -180,7 +180,7 @@ open Macropad.app
 
 | Command | What it does |
 |---|---|
-| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 308 checks |
+| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 310 checks |
 | `./stress.sh` | Tries to break the app. Hidden, and never touches your settings, sound or screens. Also `quick`, `memory`, `threads` and `cost` |
 | `./dmg.sh` | Packs the app into `dist/Macropad.dmg` |
 | `./pictures.sh` | Draws the pictures on this page from the app's own interface |

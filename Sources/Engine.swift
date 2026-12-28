@@ -6,7 +6,7 @@ enum HUDState: Equatable {
     case hidden, map
     case level(PadSlider, Double?, fine: Bool)
     case steps(PadSlider, up: Bool?, count: Int, fine: Bool)
-    case track(PadSlider, Double?, of: Double, fine: Bool)      // where a lift would go to, and the length, in seconds
+    case track(PadSlider, Double?, from: Double?, of: Double, fine: Bool)      // where a lift would go to, where the slide began, and the length, in seconds
     case buttons(Int, cancelling: Bool)
     case done(String, String)
     case drawing
@@ -259,7 +259,7 @@ final class Engine: ObservableObject {
 
     /// Levels change while the finger moves. This only shows where it would go, and jumps once, on lift.
     private func readTrack(_ k: PadSlider) {
-        show(.track(k, nil, of: 0, fine: false)); let id = serial
+        show(.track(k, nil, from: nil, of: 0, fine: false)); let id = serial
         media.read { [weak self] r in
             guard let self else { return }; guard var n = self.s, n.id == id else { return self.settleTrack(id, r) }
             switch r {
@@ -273,7 +273,7 @@ final class Engine: ObservableObject {
         guard let t = n.track else { n.slid = n.slid + d; s = n; return }
         let old = n.target, new = t.clamp(old + t.reach(d)), felt = n.carry; n.carry += d.near + d.fine / 4; let end = new != old && (new == 0 || new == t.clamp(.greatestFiniteMagnitude)); n.target = new
         if n.engaged, new != old { if end && !n.atEnd { tick(true) } else if floor(n.carry * 16) != floor(felt * 16) { tick(false) } }
-        if new != old { n.atEnd = end }; s = n; show(.track(n.layout[side], n.engaged ? new : n.from, of: t.duration, fine: n.fine))
+        if new != old { n.atEnd = end }; s = n; show(.track(n.layout[side], n.engaged ? new : n.from, from: n.from, of: t.duration, fine: n.fine))
     }
     private func liftTrack(_ n: Session, _ k: PadSlider) {
         if n.blocked { return hideSoon(2) }
@@ -281,18 +281,18 @@ final class Engine: ObservableObject {
         guard let t = n.track else { guard n.engaged, n.slid != Slide() else { return clear() }; owedTracks[n.id] = (k, n.slid, until); return hideSoon(1.5) }
         // Resting a finger shows the time and leaves it alone.
         guard n.engaged, abs(n.target - n.from) >= 0.5 else { return hideSoon(0.8) }
-        jump(k, t, n.target, until)
+        jump(k, t, n.target, from: n.from, until)
     }
     private func settleTrack(_ id: Int, _ r: MediaResult) {
         guard let o = owedTracks.removeValue(forKey: id), clock() < o.until, c.on else { return }
         switch r {
-        case .ready(let t): let t = caughtUp(t), to = t.clamp(t.position + t.reach(o.change)); if abs(to - t.position) >= 0.5 { jump(o.slider, t, to, o.until) }
+        case .ready(let t): let t = caughtUp(t), to = t.clamp(t.position + t.reach(o.change)); if abs(to - t.position) >= 0.5 { jump(o.slider, t, to, from: t.position, o.until) }
         case .none(let why): if s == nil { show(.unavailable(o.slider.label, o.slider.kind.symbol, why)); hideSoon(2) }
         }
     }
-    private func jump(_ k: PadSlider, _ t: Playing, _ to: Double, _ until: Date) {
+    private func jump(_ k: PadSlider, _ t: Playing, _ to: Double, from: Double, _ until: Date) {
         let at = clock(), turn = serial; jumped = (t, to, at)
-        if s == nil { show(.track(k, to, of: t.duration, fine: false)); hideSoon(0.8); announce("\(k.label), \(Playing.time(to))") }
+        if s == nil { show(.track(k, to, from: from, of: t.duration, fine: false)); hideSoon(0.8); announce("\(k.label), \(Playing.time(to))") }
         happened(.sought(to))
         media.seek(to, in: t, within: until.timeIntervalSince(at)) { [weak self] why in
             guard let self, let why else { return }; if self.jumped?.at == at { self.jumped = nil }

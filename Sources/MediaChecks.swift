@@ -26,11 +26,12 @@ enum MediaTest {
         func to(_ y: Double, _ x: Double = 2) { e.handle(.moved([Finger(id: 1, at: CGPoint(x: x, y: y))]), from: .practice) }
         func up() { e.handle(.ended, from: .practice) }
         func near(_ a: Double?, _ b: Double) -> Bool { a.map { abs($0 - b) < 0.01 } ?? false }
-        var shown: Double? { if case .track(_, let t, _, _) = e.hud.state { return t }; return nil }
+        var shown: Double? { if case .track(_, let t, _, _, _) = e.hud.state { return t }; return nil }
+        var origin: Double? { if case .track(_, _, let b, _, _) = e.hud.state { return b }; return nil }
         func reason(_ why: String) -> Bool { e.hud.state == .unavailable("Track", "timeline.selection", why) }
 
         fresh(); down(10); check(near(shown, 50), "a finger on the track edge shows the position now", e.hud.state)
-        for y in 11...43 { to(Double(y)) }; check(m.asked == 0 && near(shown, 150), "sliding only previews", "\(m.asked) \(e.hud.state)"); up(); check(m.seeks.count == 1 && near(m.seeks.first, 150), "lifting jumps once, to what was shown", m.seeks)
+        for y in 11...43 { to(Double(y)) }; check(m.asked == 0 && near(shown, 150), "sliding only previews", "\(m.asked) \(e.hud.state)"); check(near(origin, 50), "and shows where the slide began", e.hud.state); up(); check(near(origin, 50), "also after the lift", e.hud.state); check(m.seeks.count == 1 && near(m.seeks.first, 150), "lifting jumps once, to what was shown", m.seeks)
         up(); e.handle(.cancelled, from: .practice); check(m.asked == 1, "and never twice", m.asked)
         fresh(); down(0); to(66); up(); check(near(m.seeks.first, 199), "a full slide covers the track, and stops just short of the end", m.seeks)
         fresh(); song.position = 0; m.now = .ready(song); down(0); to(33); up(); check(near(m.seeks.first, 100), "half the edge is half the track", m.seeks)
