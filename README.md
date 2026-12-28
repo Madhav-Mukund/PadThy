@@ -7,8 +7,6 @@
 **Hold a key, and your Mac trackpad becomes a control pad.**<br>
 Volume and brightness on the edges, music buttons on top, shapes you draw in the middle.
 
-<a href="https://github.com/irfanabdulhameed/Macropad/releases/latest/download/Macropad.dmg"><img src="docs/images/download-macropad-for-mac.svg" width="248" height="56" alt="Download Macropad for Mac"></a>
-
 <sub>Free and open source · macOS 15 or later · Apple silicon · <a href="#install">How to install</a></sub>
 
 <br>
@@ -20,6 +18,9 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 </div>
 
 <br>
+
+> [!NOTE]
+> This is [Madhav-Mukund](https://github.com/Madhav-Mukund)'s fork of [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). It adds a [Track position](#move-through-a-song-or-video) slider for moving through music and videos. Everything else is the original.
 
 Macropad is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
 
@@ -75,14 +76,17 @@ Click a part of the pad to change it, and drag a border to resize it. You can al
 
 ## Install
 
-1. **[Download Macropad.dmg](https://github.com/irfanabdulhameed/Macropad/releases/latest/download/Macropad.dmg)**, open it, and drag **Macropad** onto **Applications**.
-2. Open Macropad. It isn't notarized by Apple yet, so macOS stops it the first time. Click **Done**.
-3. Go to **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once.
+This fork has no ready-made download yet, so you build it on your own Mac. It takes a few commands and doesn't need Xcode.
+
+1. Follow [Build it yourself](#build-it-yourself).
+2. If you already have Macropad, quit it. Then drag the new **Macropad** from the folder onto **Applications**.
+
+Don't need Track position? The original has a [download](https://github.com/irfanabdulhameed/Macropad/releases/latest).
 
 A short introduction then takes you through the key, an edge, the map and your first shape.
 
 > [!NOTE]
-> Macropad was tested on a Mac mini with simulated touches, and not yet on a real trackpad. On a MacBook or with a Magic Trackpad, open **Trackpad check** in the app first. It goes through the parts one by one and shows what works on your Mac. The music buttons, Mission Control and lock screen haven't been tried for real yet either, and some music players may not respond.
+> Macropad was tested on a Mac mini with simulated touches, and not yet on a real trackpad. Only Track position has been used on one. On a MacBook or with a Magic Trackpad, open **Trackpad check** in the app first. It goes through the parts one by one and shows what works on your Mac. The music buttons, Mission Control and lock screen haven't been tried for real yet either, and some music players may not respond.
 
 ### What needs a permission, and what doesn't
 
@@ -168,7 +172,7 @@ Macropad never goes online. It has no account and no analytics, and your setting
 You need a Mac with Apple silicon, macOS 15 or later, and Apple's Command Line Tools (`xcode-select --install`). You don't need Xcode.
 
 ```bash
-git clone https://github.com/irfanabdulhameed/Macropad.git
+git clone https://github.com/Madhav-Mukund/Macropad.git
 cd Macropad
 ./build.sh
 open Macropad.app
@@ -185,6 +189,6 @@ A build of your own is signed only for your Mac, and macOS forgets the Accessibi
 
 ## License
 
-[MIT](LICENSE), by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed).
+[MIT](LICENSE), by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). The Track position slider was added in this fork by [Madhav-Mukund](https://github.com/Madhav-Mukund).
 
 Touch reading, holding the pointer and shape matching build on [HoldPad](https://github.com/Razgas/HoldPad) by Razgas. Monitor brightness follows [m1ddc](https://github.com/waydabber/m1ddc) by waydabber. Both are MIT too. Track position uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the BSD 3-Clause License. All their notices are in [Licences.txt](Resources/Licences.txt).
