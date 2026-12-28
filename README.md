@@ -86,7 +86,7 @@ Don't need Track position? The original has a [download](https://github.com/irfa
 A short introduction then takes you through the key, an edge, the map and your first shape.
 
 > [!NOTE]
-> Macropad was tested on a Mac mini with simulated touches, and not yet on a real trackpad. Only Track position has been used on one. On a MacBook or with a Magic Trackpad, open **Trackpad check** in the app first. It goes through the parts one by one and shows what works on your Mac. The music buttons, Mission Control and lock screen haven't been tried for real yet either, and some music players may not respond.
+> All of Macropad's features have been used on a real trackpad, on one Mac. To see what works on yours, open **Trackpad check** in the app. It goes through the parts one by one. Some music players may not respond.
 
 ### What needs a permission, and what doesn't
 
@@ -130,7 +130,7 @@ Yes, if the monitor accepts it. Move the pointer to that monitor, hold right ⌘
 <details>
 <summary><b>Does Macropad work with a Magic Trackpad?</b></summary>
 <br>
-It's made for the trackpad in a MacBook and for the Magic Trackpad, but neither has been tested yet. Open <b>Trackpad check</b> in the app to see what works with yours.
+It's made for the trackpad in a MacBook and for the Magic Trackpad. Open <b>Trackpad check</b> in the app to see what works with yours.
 </details>
 
 <details>

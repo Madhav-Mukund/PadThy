@@ -15,7 +15,7 @@ cp Resources/MediaRemoteAdapter-Info.plist "$F/Versions/A/Resources/Info.plist";
 cp $A/bin/mediaremote-adapter.pl "$N/Contents/Resources/"
 # The names in it are only for debugging. NAMES=1 ./build.sh keeps them, for reading a crash report.
 [ -n "$NAMES" ] || strip -rSTx "$N/Contents/MacOS/$NAME" 2>/dev/null
-cp Resources/Info.plist "$N/Contents/Info.plist"; cp Resources/AppIcon.icns "$N/Contents/Resources/"; [ -f Resources/Licences.txt ] && cp Resources/Licences.txt "$N/Contents/Resources/"
+cp Resources/Info.plist "$N/Contents/Info.plist"; cp LICENSE "$N/Contents/Resources/"; cp Resources/AppIcon.icns "$N/Contents/Resources/"; [ -f Resources/Licences.txt ] && cp Resources/Licences.txt "$N/Contents/Resources/"
 # SIGN_ID="your certificate" ./build.sh signs with that one, so macOS keeps the key-pressing permission from build to build.
 codesign --force --options runtime --sign "${SIGN_ID:--}" "$F" 2>/dev/null
 codesign --force --options runtime --entitlements Resources/entitlements.plist --sign "${SIGN_ID:--}" "$N" 2>/dev/null; [ -x "$N/Contents/MacOS/$NAME" ]
