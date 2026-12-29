@@ -22,7 +22,7 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 <br>
 
 > [!NOTE]
-> PadThy, like the noodles. It's based on [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who designed and built the original app. [Madhav-Mukund](https://github.com/Madhav-Mukund) develops PadThy separately and added the [Track position](#move-through-a-song-or-video) slider and the [looks](#six-looks). Please report problems with PadThy [here](https://github.com/Madhav-Mukund/PadThy/issues), not to Irfan.
+> PadThy, like the noodles. It's based on [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who designed and built the original app. [Madhav-Mukund](https://github.com/Madhav-Mukund) develops PadThy separately and added the [Track position](#move-through-a-song-or-video) slider and the [looks](#six-looks). Please report problems with PadThy [here](https://github.com/Madhav-Mukund/PadThy/issues).
 
 PadThy is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
 
