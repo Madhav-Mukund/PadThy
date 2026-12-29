@@ -96,6 +96,8 @@ extension Stress {
                 case 12: m.fingers = (0..<d.roll(6)).map { _ in p(d.real(0, 130), d.real(0, 82)) }
                 case 13:
                     r.store.config.size = d.pick(HUDSize.allCases)
+                    r.store.config.look = d.pick(PadLook.allCases)
+                    r.store.config.tone = d.pick(LookTone.allCases)
                     r.store.config.place = d.pick([.bottom, .pointer])
                     r.store.config.on = d.chance(0.8)
                 case 14: r.e.pretend = d.pick([nil, "com.apple.Safari", "gone"])
@@ -300,6 +302,7 @@ extension Stress {
         let hud = HUDController(r.e) { _ in }
         var marks: [Double] = []
         for i in 0..<n {
+            r.store.config.look = PadLook.allCases[i % PadLook.allCases.count]
             autoreleasepool {
                 let w = window(SettingsView(model: m, store: r.store), SettingsView.size)
                 for g in Page.allCases {

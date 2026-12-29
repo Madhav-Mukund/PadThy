@@ -22,7 +22,7 @@ MainActor.assumeIsolated {
     case "fine": film(Fine.length) { Fine(t: $0) }
     case "apps": film(Apps.length) { Apps(t: $0) }
     default:
-        save(Shapes(), out + "/mac-trackpad-shapes-you-draw.png"); save(Unsure(), out + "/teach-a-trackpad-gesture.png")
+        save(Shapes(), out + "/mac-trackpad-shapes-you-draw.png"); save(Unsure(), out + "/teach-a-trackpad-gesture.png"); save(AllLooks(), out + "/six-looks-for-the-trackpad-map.png")
         save(Social(icon: NSImage(contentsOfFile: a[3])!), out + "/social-preview.png", round: 0)
         for d in [false, true] {
             let p = "\(out)/padthy-settings-\(d ? "dark" : "light").png"

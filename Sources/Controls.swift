@@ -363,7 +363,7 @@ struct DrawPad: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(live ? Color.accentColor : Color.primary.opacity(0.14))
             if !ghost.isEmpty, !live {
                 if points.isEmpty {
-                    ShapeThumb(points: ghost, width: 9, start: false).foregroundStyle(Color.primary.opacity(0.1)).padding(30)
+                    ShapeThumb(points: ghost, width: 9, start: 0).foregroundStyle(Color.primary.opacity(0.1)).padding(30)
                 } else {
                     Path { $0.addLines(Recognizer.fit(ghost, over: points).map { CGPoint(x: $0.x * scale, y: h - $0.y * scale) }) }.stroke(
                         Color.primary.opacity(0.14), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))

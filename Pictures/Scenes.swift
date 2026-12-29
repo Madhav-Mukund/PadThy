@@ -6,8 +6,8 @@ import SwiftUI
 // MARK: - Look
 
 enum Look {
-    static let ground = Color(red: 0.776, green: 0.925, blue: 0.886), ink = Color(red: 0.055, green: 0.149, blue: 0.133)
-    static let mint = Color(red: 0.310, green: 0.827, blue: 0.722), graphite = Color(red: 0.106, green: 0.114, blue: 0.129)
+    static let ground = Color(hex: 0xDDDCF7), ink = Color(hex: 0x1D1B4B)
+    static let deep = Color(hex: 0xB4B0EE), night = LookStyle(look: .rim, dark: true)
     static func title(_ s: CGFloat) -> Font { .system(size: s, weight: .semibold) }
 }
 
@@ -35,17 +35,18 @@ struct PadScene: View {
     var finger: CGPoint?
     var press = 1.0, trail: [CGPoint] = [], trailOn = 1.0, shapes = PadShape.starters
     private let base: CGFloat = 372
+    private func spot(_ z: Zone, _ s: Double) -> CGRect { let r = PadGeometry(layout, PadSizes(), size: Pad.practice).rect(z); return CGRect(x: r.minX * s, y: (Pad.practice.height - r.maxY) * s, width: r.width * s, height: r.height * s).insetBy(dx: 3, dy: 3) }
     var body: some View {
         let k = width / base, h = base * Pad.practice.height / Pad.practice.width, s = Double(base / Pad.practice.width)
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Look.graphite)
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Look.night.paper)
             ZStack(alignment: .topLeading) {
-                PadPicture(layout: layout, sizes: PadSizes(), scale: s, levels: levels, shapes: shapes, lit: lit).opacity(on)
-                PadPicture(layout: PadLayout(buttons: [], left: PadSlider(.none), right: PadSlider(.none), draw: false), sizes: PadSizes(), scale: s, trail: trail).opacity(trailOn)
+                if let lit, on > 0 { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.24)).frame(width: spot(lit, s).width, height: spot(lit, s).height).offset(x: spot(lit, s).minX, y: spot(lit, s).minY) }
+                LookMap(style: Look.night, layout: layout, sizes: PadSizes(), size: Pad.practice, scale: s, levels: levels, shapes: shapes).opacity(on)
+                Path { $0.addLines(trail.map { CGPoint(x: $0.x * s, y: (Pad.practice.height - $0.y) * s) }) }.stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)).opacity(trailOn)
                 if let f = finger {
-                    // On a lit button the blue dot would vanish, so it is white there.
                     ZStack(alignment: .topLeading) { FingerDot(at: CGPoint(x: f.x * s, y: (Pad.practice.height - f.y) * s), scale: s) }.frame(width: base, height: h, alignment: .topLeading)
-                        .grayscale(lit == nil ? 0 : 1).brightness(lit == nil ? 0 : 0.6)
+                        .grayscale(1).brightness(0.6)
                         .scaleEffect(0.8 + 0.2 * press, anchor: UnitPoint(x: f.x / Pad.practice.width, y: 1 - f.y / Pad.practice.height)).opacity(press)
                 }
             }.frame(width: base, height: h).padding(10)
@@ -56,11 +57,11 @@ struct PadScene: View {
 
 /// One of the app's cards, drawn in the state it is in.
 @MainActor struct HUDCard: View {
-    var state: HUDState, layout = PadLayout(), trail: [CGPoint] = [], scale: CGFloat = 1, on = 1.0, top = true
+    var state: HUDState, layout = PadLayout(), trail: [CGPoint] = [], scale: CGFloat = 1, on = 1.0, top = true, dark = true
     static let store: Store = { let s = Store(folder: NSTemporaryDirectory() + "padthy-pictures-\(getpid())"); var c = Config(); c.welcomed = true; s.config = c; return s }()
     var body: some View {
         let hud = HUDModel(); hud.state = state; hud.layout = layout; hud.trail = trail; hud.levels = [.left: 0.8, .right: 0.64]
-        return HUDView(hud: hud, store: Self.store).fixedSize().padding(-HUDController.margin).scaleEffect(scale, anchor: .topLeading).opacity(on).offset(y: 6 * (1 - on)).environment(\.colorScheme, .dark)
+        return HUDView(hud: hud, store: Self.store).fixedSize().padding(-HUDController.margin).scaleEffect(scale, anchor: .topLeading).opacity(on).offset(y: 6 * (1 - on)).environment(\.colorScheme, dark ? .dark : .light)
     }
 }
 
@@ -68,8 +69,8 @@ struct KeyCap: View {
     var down = 0.0
     var body: some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Look.graphite)
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.accentColor).opacity(down)
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Look.night.paper)
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(hex: 0x3D36D6)).opacity(down)
             Image(systemName: "command").font(.system(size: 21, weight: .medium)).padding(14)
             Text("command").font(.system(size: 13.5, weight: .medium)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(.leading, 13).padding(.bottom, 10)
         }.foregroundStyle(.white).frame(width: 112, height: 96).scaleEffect(1 - 0.03 * down)
@@ -125,13 +126,13 @@ struct Apps: View {
     var body: some View {
         let i = Int(t / Self.step) % Self.picks.count, u = t - Double(i) * Self.step, x = land(u, 0, 0.4), now = Self.picks[i], was = Self.picks[(i + Self.picks.count - 1) % Self.picks.count]
         ZStack(alignment: .topLeading) {
-            Look.graphite
+            Color(hex: 0x12132A)
             PadScene(layout: Template.all[was].layout, width: 470, levels: [.right: 0.64]).offset(x: 36, y: 58)
             PadScene(layout: Template.all[now].layout, width: 470, levels: [.right: 0.64]).offset(x: 36, y: 58).opacity(x)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Template.all.indices, id: \.self) { k in
                     let on = k == now ? x : k == was ? 1 - x : 0
-                    Text(Template.all[k].name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Look.mint.opacity(on)).background(alignment: .leading) { Text(Template.all[k].name).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white.opacity(0.42 * (1 - on))) }.fixedSize().frame(height: 27)
+                    Text(Template.all[k].name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0xB4B0EE).opacity(on)).background(alignment: .leading) { Text(Template.all[k].name).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white.opacity(0.42 * (1 - on))) }.fixedSize().frame(height: 27)
                 }
             }.offset(x: 560, y: 48)
         }.frame(width: Self.size.width, height: Self.size.height).environment(\.colorScheme, .dark)
@@ -140,7 +141,7 @@ struct Apps: View {
 
 // MARK: - The still pictures
 
-/// The four shapes that work from the start, as large as the page. The mint dot is where the finger starts.
+/// The four shapes that work from the start, as large as the page. The pale dot is where the finger starts.
 struct Shapes: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
@@ -159,7 +160,7 @@ struct Shapes: View {
                 let xs = points.map(\.x), ys = points.map(\.y), x0 = xs.min()!, y0 = ys.min()!, s = (size.height - 20) / (ys.max()! - y0)
                 let p = points.map { CGPoint(x: 10 + ($0.x - x0) * s, y: size.height - 10 - ($0.y - y0) * s) }; var path = Path(); path.addLines(p)
                 g.stroke(path, with: .color(Look.ink), style: StrokeStyle(lineWidth: 13, lineCap: .round, lineJoin: .round))
-                g.fill(Path(ellipseIn: CGRect(x: p[0].x - 4, y: p[0].y - 4, width: 8, height: 8)), with: .color(Look.mint))
+                g.fill(Path(ellipseIn: CGRect(x: p[0].x - 4, y: p[0].y - 4, width: 8, height: 8)), with: .color(Look.deep))
             }
         }
     }
@@ -175,15 +176,34 @@ struct Fine: View {
         ZStack(alignment: .topLeading) {
             Look.ground
             PadScene(layout: PadLayout(draw: false), width: 640, levels: [.left: 0.8, .right: level], finger: CGPoint(x: x, y: y), press: seen).offset(x: 440 - 640 - 36, y: 36)
-            HUDCard(state: .level(PadSlider(.volume), level, fine: fine), scale: 1.08, on: seen).offset(x: 38, y: 344)
+            HUDCard(state: .level(PadSlider(.volume), level, fine: fine), scale: 1.08, on: seen, dark: false).offset(x: 38, y: 344)
         }.frame(width: 440, height: 440, alignment: .topLeading)
+    }
+}
+
+/// The same pad in every look.
+struct AllLooks: View {
+    var body: some View {
+        let store = HUDCard.store
+        VStack(spacing: 26) {
+            ForEach([Array(PadLook.allCases.prefix(3)), Array(PadLook.allCases.suffix(3))], id: \.self) { row in
+                HStack(spacing: 22) {
+                    ForEach(row) { l in
+                        VStack(alignment: .leading, spacing: 10) {
+                            LookSample(look: l, dark: l == .rim, store: store).scaleEffect(1.42).frame(width: 232, height: 158).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            Text(l.title).font(Look.title(16)).foregroundStyle(Look.ink).padding(.leading, 4)
+                        }
+                    }
+                }
+            }
+        }.frame(width: 800, height: 470).background(Look.ground)
     }
 }
 
 struct Unsure: View {
     var body: some View {
         let tick = Recognizer.resample(PadShape.starters[1].samples[0]).map { CGPoint(x: 42 + $0.x * 42, y: (14 + $0.y * 40) * 0.55 + 14) }
-        ZStack { Look.mint; HUDCard(state: .unsure(PadShape.starters[1], nil), trail: tick, scale: 1.42).frame(width: 224 * 1.42, height: 236 * 1.42, alignment: .topLeading) }.frame(width: 440, height: 440)
+        ZStack { Look.deep; HUDCard(state: .unsure(PadShape.starters[1], nil), trail: tick, scale: 1.42).frame(width: 224 * 1.42, height: 236 * 1.42, alignment: .topLeading) }.frame(width: 440, height: 440)
     }
 }
 

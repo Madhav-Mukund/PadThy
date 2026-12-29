@@ -1,11 +1,13 @@
 <div align="center">
 
-<img src="docs/images/padthy-icon.png" width="112" alt="PadThy app icon: a trackpad seen from above with its right edge lit">
+<img src="docs/images/padthy-icon.png" width="112" alt="PadThy app icon: a trackpad with its left edge lit, shaped like the letter P">
 
 # PadThy: trackpad controls for Mac
 
 **Hold a key, and your Mac trackpad becomes a control pad.**<br>
 Volume and brightness on the edges, music buttons on top, shapes you draw in the middle.
+
+<a href="https://github.com/Madhav-Mukund/PadThy/releases/latest/download/PadThy.dmg"><img src="docs/images/download-padthy-for-mac.svg" width="248" height="56" alt="Download PadThy for Mac"></a>
 
 <sub>Free and open source · macOS 15 or later · Apple silicon · <a href="#install">How to install</a></sub>
 
@@ -20,7 +22,7 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 <br>
 
 > [!NOTE]
-> PadThy, like the noodles. It's based on [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who designed and built the original app. [Madhav-Mukund](https://github.com/Madhav-Mukund) develops PadThy separately and added the [Track position](#move-through-a-song-or-video) slider. Please report problems with PadThy [here](https://github.com/Madhav-Mukund/PadThy/issues), not to Irfan.
+> PadThy, like the noodles. It's based on [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who designed and built the original app. [Madhav-Mukund](https://github.com/Madhav-Mukund) develops PadThy separately and added the [Track position](#move-through-a-song-or-video) slider and the [looks](#six-looks). Please report problems with PadThy [here](https://github.com/Madhav-Mukund/PadThy/issues), not to Irfan.
 
 PadThy is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
 
@@ -60,6 +62,12 @@ When a drawing isn't clear, PadThy doesn't guess. It lays your line over the clo
 
 Twelve layouts are ready to add: Safari, Chrome, Finder, Notes, Mail, Calendar, Photos, Music, Figma, After Effects, Visual Studio Code and Keynote. You can also make one for any other app. Volume stays on the right edge in all of them, so your hand always knows where it is.
 
+## Six looks
+
+<img src="docs/images/six-looks-for-the-trackpad-map.png" width="100%" alt="The trackpad map in six looks: Rim light, Tuner, Colour fields, Halftone, Signpost and Classic">
+
+Each look shows a level in its own way: a lit edge, a needle on a dial, a block of colour, growing dots or a big arrow. **Classic** is the plain one and uses your Mac's accent colour. Pick one under **Look** in the settings. Every look comes in light and dark, and follows your Mac unless you choose.
+
 ## Make it yours
 
 <picture>
@@ -76,14 +84,13 @@ Click a part of the pad to change it, and drag a border to resize it. You can al
 
 ## Install
 
-PadThy has no ready-made download yet, so you build it on your own Mac. It takes a few commands and doesn't need Xcode.
+1. **[Download PadThy.dmg](https://github.com/Madhav-Mukund/PadThy/releases/latest/download/PadThy.dmg)**, open it, and drag **PadThy** onto **Applications**.
+2. Open PadThy. It isn't notarized by Apple, so macOS stops it the first time. Click **Done**.
+3. Go to **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once for each version.
 
-1. Follow [Build it yourself](#build-it-yourself).
-2. If you already have PadThy, quit it. Then drag the new **PadThy** from the folder onto **Applications**.
+You can also [build it yourself](#build-it-yourself).
 
 Coming from Macropad? Turn off **Open at login** in it, quit it and move it to the Trash, because the two would react to the same touches. PadThy copies your Macropad settings the first time it starts.
-
-Don't need Track position? The original Macropad has a [download](https://github.com/irfanabdulhameed/Macropad/releases/latest).
 
 A short introduction then takes you through the key, an edge, the map and your first shape.
 
@@ -150,7 +157,7 @@ Yes. As soon as you press another key, the pad steps aside, so right ⌘ and C s
 <details>
 <summary><b>How much does it slow down my Mac?</b></summary>
 <br>
-Very little. The app is 2.1 MB and uses about 15 MB of memory while it waits, measured on an M4 Mac mini.
+Very little. The app is 2.3 MB and uses about 45 MB of memory once you've used it, measured on an M4 MacBook Air.
 </details>
 
 <details>
@@ -182,7 +189,7 @@ open PadThy.app
 
 | Command | What it does |
 |---|---|
-| `PadThy.app/Contents/MacOS/PadThy --selftest` | Runs 319 checks |
+| `PadThy.app/Contents/MacOS/PadThy --selftest` | Runs 367 checks |
 | `./stress.sh` | Tries to break the app. Hidden, and never touches your settings, sound or screens. Also `quick`, `memory`, `threads` and `cost` |
 | `./dmg.sh` | Packs the app into `dist/PadThy.dmg` |
 | `./pictures.sh` | Draws the pictures on this page from the app's own interface |
@@ -191,6 +198,6 @@ A build of your own is signed only for your Mac, and macOS forgets the Accessibi
 
 ## License
 
-[MIT](LICENSE). PadThy is based on [Macropad](https://github.com/irfanabdulhameed/Macropad), © 2026 [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). The Track position slider was added by [Madhav-Mukund](https://github.com/Madhav-Mukund).
+[MIT](LICENSE). PadThy is based on [Macropad](https://github.com/irfanabdulhameed/Macropad), © 2026 [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). The Track position slider and the looks were added by [Madhav-Mukund](https://github.com/Madhav-Mukund).
 
 Touch reading, holding the pointer and shape matching build on [HoldPad](https://github.com/Razgas/HoldPad) by Razgas. Monitor brightness follows [m1ddc](https://github.com/waydabber/m1ddc) by waydabber. Both are MIT too. Track position uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the BSD 3-Clause License. All their notices are in [Licences.txt](Resources/Licences.txt).

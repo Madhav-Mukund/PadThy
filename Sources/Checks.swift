@@ -652,6 +652,96 @@ enum SelfTest {
             + Page.allCases.map(\.symbol) + ["hand.tap", "map", "hand.point.up.left", "circle.dotted"]
         { check(NSImage(systemSymbolName: s, accessibilityDescription: nil) != nil, "icon exists", s) }
 
+        // Looks
+        func shine(_ h: UInt32) -> Double {
+            let c = [16, 8, 0].map { (s: UInt32) -> Double in
+                let v = Double(h >> s & 255) / 255
+                return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        }
+        func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+            let (x, y) = (shine(a), shine(b))
+            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+        }
+        for l in PadLook.allCases where l != .classic {
+            for dark in [false, true] {
+                let c = LookStyle.hexes(l, dark: dark)
+                let worst = min(contrast(c.ink, c.paper), contrast(c.soft, c.paper), contrast(c.on, c.accent))
+                check(
+                    worst >= 4.5 && contrast(c.accent, c.paper) >= 3, "\(l.title) can be read, \(dark ? "dark" : "light")",
+                    "\(worst) \(contrast(c.accent, c.paper))")
+            }
+        }
+        for dark in [false, true] {
+            let ink = LookStyle.hexes(.fields, dark: dark)
+            let worst = SliderKind.allCases.map { k in
+                let h = LookStyle.hueHexes(k, dark: dark)
+                return min(contrast(ink.ink, h.full), contrast(ink.ink, h.pale))
+            }.min()!
+            check(worst >= 4.5, "words can be read on every colour field, \(dark ? "dark" : "light")", worst)
+            let track = LookStyle.hueHexes(.track, dark: dark)
+            check(min(contrast(ink.soft, track.full), contrast(ink.soft, track.pale)) >= 3, "the start time can be read on its field")
+        }
+        check(Config().look == .rim && Config().tone == .auto, "Rim light, matching the Mac, is the usual look")
+        for (json, look, tone, lost) in [
+            ("{}", PadLook.rim, LookTone.auto, 0), (#"{"look":"tuner","tone":"dark"}"#, .tuner, .dark, 0),
+            (#"{"look":"noodle","tone":7}"#, .rim, .auto, 2),
+        ] {
+            let losses = Losses()
+            let d = JSONDecoder()
+            d.userInfo[Losses.key] = losses
+            let c = try? d.decode(Config.self, from: Data(json.utf8))
+            check(c?.look == look && c?.tone == tone && losses.n == lost, "a look is read from settings: \(json)", losses.n)
+        }
+        var painted = Config()
+        painted.look = .signpost
+        painted.tone = .light
+        check(
+            (try? JSONDecoder().decode(Config.self, from: JSONEncoder().encode(painted))) == painted,
+            "the look is kept in the settings file")
+        check(
+            !LookTone.auto.dark(.light) && LookTone.auto.dark(.dark) && LookTone.dark.dark(.light) && !LookTone.light.dark(.dark), "tones")
+        for t in [0.5, 4, 59, 214, 2700, 11275, 90_000, 400_000] {
+            let s = TrackGauge.step(t, most: 9)
+            check(s > 0 && t / s <= 9, "the track dial has room for its numbers at \(t) seconds", s)
+        }
+        check(
+            TrackGauge.name(90, step: 30, length: 214) == "1:30" && TrackGauge.name(1800, step: 600, length: 2700) == "30"
+                && TrackGauge.name(7200, step: 3600, length: 90_000) == "2 h", "the names on the track dial")
+        // The window is made before the card. Whatever a look draws has to fit in it.
+        MainActor.assumeIsolated {
+            let flat = Kit.flat
+            Kit.flat = true
+            defer { Kit.flat = flat }
+            let s = Store(folder: home + "/looks")
+            let hud = HUDModel()
+            hud.layout.buttons = Array(repeating: PadAction(.playPause), count: Config.mostButtons)
+            hud.layout.bottom = PadSlider(.track)
+            hud.levels = [.left: 1, .right: 0]
+            let cards: [HUDState] = [
+                .map, .level(PadSlider(.keyboardLight), 0.999, fine: true), .buttons(1, cancelling: true),
+                .track(PadSlider(.track), 35_999, from: 1, of: 36_000, fine: false), .drawing,
+                .unsure(PadShape.starters[0], PadShape.starters[1]), .steps(PadSlider(.desktops), up: true, count: 88, fine: false),
+            ]
+            for l in PadLook.allCases {
+                for z in HUDSize.allCases {
+                    s.config.look = l
+                    s.config.size = z
+                    let k = CGFloat(z.scale)
+                    let room = CGSize(width: CGFloat(Config.mostButtons * 82) * k + 48, height: 320 * k + 48)
+                    let over = cards.filter { c in
+                        hud.state = c
+                        let f = autoreleasepool { NSHostingView(rootView: HUDView(hud: hud, store: s).fixedSize()).fittingSize }
+                        return f.width < 100 || f.height < 60 || f.width > room.width || f.height > room.height
+                    }
+                    check(over.isEmpty, "every card fits its window: \(l.title), \(z.title)", over)
+                }
+            }
+            // Lets the views finish, so the timed checks further down start with nothing left to do.
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        }
+
         // Keys
         check(KeyCombo("c").virtualKey == 8 || Keys.name(KeyCombo("c").virtualKey) == "c", "C is found on this keyboard")
         check(KeyCombo("⇥", "⌃⇧").title == "⌃⇧⇥" && KeyCombo("z", "⌘⇧").title == "⇧⌘Z", "shortcut names", KeyCombo("z", "⌘⇧").title)
@@ -797,21 +887,22 @@ enum SelfTest {
             ("unsure", .unsure(PadShape.starters[1], nil), PadLayout(), tick.map { CGPoint(x: $0.x, y: $0.y * 0.55 + 14) }),
             ("unsure-two", .unsure(PadShape.starters[1], PadShape.starters[3]), PadLayout(), tick),
             ("unsure-none", .unsure(nil, nil), PadLayout(), tick), ("permission", .permission("Back"), PadLayout(), []),
+            ("map-one", .map, PadLayout(buttons: [], left: PadSlider(.none), right: PadSlider(.scroll), bottom: PadSlider(.volume)), []),
             (
                 "unavailable", .unavailable("Brightness", "sun.max.fill", "This monitor doesn't answer. Turn on DDC/CI in its own menu"),
                 PadLayout(), []
             ), ("locked", .locked, PadLayout(), []),
         ]
-        for dark in [false, true] {
+        for (look, dark) in PadLook.allCases.flatMap({ [($0, false), ($0, true)] }) {
             for (i, x) in states.enumerated() {
-                let (s, e, _) = make()
+                let (s, e, _) = make { $0.look = look }
                 e.hud.state = x.1
                 e.hud.layout = x.2
                 e.hud.trail = x.3
-                e.hud.levels = x.2.left.kind.isLevel ? [.left: 0.8, .right: 0.64] : [.right: 0.64]
+                e.hud.levels = [Side.left: 0.8, .right: 0.64, .bottom: 0.64].filter { x.2[$0.key].kind.isLevel }
                 Picture.save(
                     HUDView(hud: e.hud, store: s).frame(width: 470).fixedSize(horizontal: false, vertical: true), size: nil, dark: dark,
-                    to: "\(dir)/\(dark ? "dark" : "light")-hud-\(String(format: "%02d", i))-\(x.0).png")
+                    to: "\(dir)/\(look.rawValue)-\(dark ? "dark" : "light")-hud-\(String(format: "%02d", i))-\(x.0).png")
             }
         }
         let (s, e, _) = make { $0.size = .large }

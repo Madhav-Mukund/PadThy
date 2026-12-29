@@ -11,13 +11,17 @@ struct HUDView: View {
     enum Tap { case teach(PadShape), newShape, permission }
     /// The window opens empty, then the card arrives in it. Otherwise the card would simply be there, without its entrance.
     @State private var ready = Kit.flat
+    @Environment(\.colorScheme) private var scheme
     private var k: CGFloat { store.config.size.scale }
+    private var style: LookStyle { LookStyle(look: store.config.look, dark: store.config.tone.dark(scheme)) }
     var body: some View {
         VStack(spacing: 0) {
             if !top { Spacer(minLength: 0) }
             if hud.state != .hidden, ready {
                 ZStack { content.transition(.opacity) }
-                    .surface(radius)
+                    .foregroundStyle(style.ink)
+                    .surface(style, style.radius(radius))
+                    .environment(\.colorScheme, style.dark ? .dark : .light)
                     .background(
                         GeometryReader { g in Color.clear.onAppear { measured(g.size) }.onChange(of: g.size) { _, s in measured(s) } }
                     )
@@ -45,12 +49,15 @@ struct HUDView: View {
         case .hidden: EmptyView()
         case .map:
             VStack(spacing: 8 * k) {
-                PadPicture(
-                    layout: hud.layout, sizes: hud.sizes, size: hud.pad, scale: 372 / hud.pad.width, levels: hud.levels,
-                    shapes: store.config.shapes
-                ).frame(width: 372, height: 372 * hud.pad.height / hud.pad.width).scaleEffect(k).frame(
+                map.frame(width: 372, height: 372 * hud.pad.height / hud.pad.width).scaleEffect(k).frame(
                     width: 372 * k, height: 372 * k * hud.pad.height / hud.pad.width)
-            }.padding(10 * k)
+            }.padding(style.inset * k)
+        case .level(let s, let v, let fine) where !style.classic:
+            LookLevel(style: style, slider: s, value: v, fine: fine, k: k).transaction { if hud.state.kind == 2 { $0.animation = nil } }
+        case .track(_, let to, let from, let length, _) where !style.classic:
+            LookTrack(style: style, to: to, from: began(from, to), length: length, k: k).transaction {
+                if hud.state.kind == 12 { $0.animation = nil }
+            }
         case .level(let s, let v, let fine):
             HStack(spacing: 12 * k) {
                 Image(systemName: s.kind == .volume && v == 0 ? "speaker.slash.fill" : s.kind.symbol).font(
@@ -68,8 +75,7 @@ struct HUDView: View {
                 ).frame(width: 44 * k, alignment: .trailing)
             }.padding(.horizontal, 18 * k).frame(height: 50 * k).transaction { if hud.state.kind == 2 { $0.animation = nil } }
         case .track(let s, let to, let from, let length, let fine):
-            // A tap only shows the time, so there is no start to tell apart from it.
-            let began = from.flatMap { b in to.flatMap { abs($0 - b) >= 0.5 ? b : nil } }
+            let began = began(from, to)
             HStack(spacing: 12 * k) {
                 Image(systemName: s.kind.symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k)
                 GeometryReader { g in
@@ -95,10 +101,10 @@ struct HUDView: View {
         case .steps(let s, let up, let count, _):
             HStack(spacing: 12 * k) {
                 Image(systemName: s.kind.symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k)
-                Text(s.label).font(.system(size: 14 * k, weight: .semibold)).lineLimit(1)
+                Text(s.label).font(style.font(14 * k, .semibold)).lineLimit(1)
                 HStack(spacing: 4 * k) {
                     Image(systemName: "chevron.left").opacity(up == false ? 1 : 0.25)
-                    Text("\(count)").font(.system(size: 14 * k, weight: .semibold).monospacedDigit()).frame(minWidth: 20 * k).opacity(
+                    Text("\(count)").font(style.font(14 * k, .semibold).monospacedDigit()).frame(minWidth: 20 * k).opacity(
                         count == 0 ? 0.35 : 1)
                     Image(systemName: "chevron.right").opacity(up == true ? 1 : 0.25)
                 }.font(.system(size: 12 * k, weight: .bold))
@@ -111,61 +117,76 @@ struct HUDView: View {
                         let on = i == chosen && !cancelling
                         VStack(spacing: 4 * k) {
                             Image(systemName: a.icon).font(.system(size: 17 * k, weight: .medium)).frame(height: 20 * k)
-                            Text(a.label).font(.system(size: 10.5 * k, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(a.label).font(style.font(10.5 * k, .medium)).lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        .frame(width: 74 * k, height: 54 * k).foregroundStyle(on ? Color.white : Color.primary).background(
-                            on ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 12 * k, style: .continuous))
+                        .frame(width: 74 * k, height: 54 * k).foregroundStyle(on ? style.onAccent : style.ink).background(
+                            on ? style.accent : .clear, in: RoundedRectangle(cornerRadius: style.radius(12) * k, style: .continuous))
                     }
                 }.opacity(cancelling ? 0.35 : 1)
-                if cancelling { Text("Lift to cancel").font(.system(size: 12 * k, weight: .semibold)).padding(.bottom, 4 * k) }
+                if cancelling { Text("Lift to cancel").font(style.font(12 * k, .semibold)).padding(.bottom, 4 * k) }
             }.padding(7 * k)
         case .done(let name, let symbol): line(symbol, name)
         case .drawing: pad()
         case .matched(let s):
             HStack(spacing: 12 * k) {
-                ShapeThumb(points: s.samples.first ?? [], width: 2.4 * k).frame(width: 26 * k, height: 24 * k).foregroundStyle(
-                    Color.accentColor)
-                Text(s.action.label).font(.system(size: 14 * k, weight: .semibold)).lineLimit(1)
+                LookShape(style: style, points: s.samples.first ?? [], width: 2.4 * k).frame(width: 26 * k, height: 24 * k).foregroundStyle(
+                    style.accent)
+                Text(s.action.label).font(style.font(14 * k, .semibold)).lineLimit(1)
             }.padding(.horizontal, 18 * k).frame(height: 50 * k)
         case .unsure(let near, let second):
             VStack(spacing: 10 * k) {
                 pad(ghost: near?.samples.first ?? [])
                 Text(
                     near == nil ? "No shapes are taught yet" : second != nil ? "Not sure. It could be two shapes" : "Not sure what that was"
-                ).font(.system(size: 13 * k, weight: .semibold))
+                ).font(style.font(13 * k, .semibold))
                 HStack(spacing: 6) {
                     ForEach([near, second].compactMap { $0 }) { s in
-                        Button("This is \(Words.a(s.name))") { act(.teach(s)) }.buttonStyle(
-                            SmallButtonStyle(prominent: s == near && second == nil))
+                        Button("This is \(Words.a(s.name))") { act(.teach(s)) }.button(style, prominent: s == near && second == nil)
                     }
-                    Button("New shape…") { act(.newShape) }.buttonStyle(SmallButtonStyle())
+                    Button("New shape…") { act(.newShape) }.button(style)
                 }
             }.padding(12 * k)
         case .permission(let name):
             HStack(spacing: 12 * k) {
                 Image(systemName: "lock.open").font(.system(size: 16 * k, weight: .medium)).frame(width: 22 * k)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(.system(size: 13.5 * k, weight: .semibold))
-                    Text("Needs one more step").font(.system(size: 11.5 * k)).foregroundStyle(.secondary)
+                    Text(name).font(style.font(13.5 * k, .semibold))
+                    Text("Needs one more step").font(style.classic ? .system(size: 11.5 * k) : style.font(11.5 * k)).foregroundStyle(
+                        style.soft)
                 }
-                Button("Show me") { act(.permission) }.buttonStyle(SmallButtonStyle(prominent: true)).padding(.leading, 6)
+                Button("Show me") { act(.permission) }.button(style, prominent: true).padding(.leading, 6)
             }.padding(.horizontal, 16 * k).frame(height: 56 * k)
         case .unavailable(let name, let symbol, let why):
             HStack(spacing: 12 * k) {
-                Image(systemName: symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k).foregroundStyle(.secondary)
+                Image(systemName: symbol).font(.system(size: 15 * k, weight: .medium)).frame(width: 22 * k).foregroundStyle(style.soft)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(.system(size: 13.5 * k, weight: .semibold))
-                    Text(why).font(.system(size: 11.5 * k)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(
+                    Text(name).font(style.font(13.5 * k, .semibold))
+                    Text(why).font(style.classic ? .system(size: 11.5 * k) : style.font(11.5 * k)).foregroundStyle(style.soft).fixedSize(
+                        horizontal: false, vertical: true
+                    ).frame(
                         maxWidth: 270 * k, alignment: .leading)
                 }
             }.padding(.horizontal, 16 * k).padding(.vertical, 10 * k)
         case .locked: line("lock.fill", "Tap \(hud.key.title) to finish")
         }
     }
+    /// A tap only shows the time, so there is no start to tell apart from it.
+    private func began(_ from: Double?, _ to: Double?) -> Double? { from.flatMap { b in to.flatMap { abs($0 - b) >= 0.5 ? b : nil } } }
+    @ViewBuilder private var map: some View {
+        let scale = 372 / hud.pad.width
+        if style.classic {
+            PadPicture(
+                layout: hud.layout, sizes: hud.sizes, size: hud.pad, scale: scale, levels: hud.levels, shapes: store.config.shapes)
+        } else {
+            LookMap(
+                style: style, layout: hud.layout, sizes: hud.sizes, size: hud.pad, scale: scale, levels: hud.levels,
+                shapes: store.config.shapes)
+        }
+    }
     private func line(_ symbol: String, _ name: String) -> some View {
         HStack(spacing: 10 * k) {
             Image(systemName: symbol).font(.system(size: 15 * k, weight: .medium))
-            Text(name).font(.system(size: 14 * k, weight: .semibold)).lineLimit(1)
+            Text(name).font(style.font(14 * k, .semibold)).lineLimit(1)
         }.padding(.horizontal, 18 * k).frame(height: 46 * k)
     }
     /// The whole pad, small, with the line being drawn.
@@ -175,12 +196,12 @@ struct HUDView: View {
         let s = w / hud.pad.width
         let place = { (p: CGPoint) in CGPoint(x: p.x * s, y: h - p.y * s) }
         return ZStack {
-            RoundedRectangle(cornerRadius: 10 * k, style: .continuous).fill(Color.primary.opacity(0.05))
+            RoundedRectangle(cornerRadius: style.radius(10) * k, style: .continuous).fill(style.ink.opacity(0.05))
             Path { $0.addLines(Recognizer.fit(ghost, over: hud.trail).map(place)) }.stroke(
-                Color.primary.opacity(0.16), style: StrokeStyle(lineWidth: 10 * k, lineCap: .round, lineJoin: .round))
+                style.ink.opacity(0.16), style: StrokeStyle(lineWidth: 10 * k, lineCap: .round, lineJoin: .round))
             Path { $0.addLines(hud.trail.map(place)) }.stroke(
-                Color.accentColor, style: StrokeStyle(lineWidth: 4 * k, lineCap: .round, lineJoin: .round))
-        }.frame(width: w, height: h).clipShape(RoundedRectangle(cornerRadius: 10 * k, style: .continuous)).padding(
+                style.accent, style: StrokeStyle(lineWidth: 4 * k, lineCap: .round, lineJoin: .round))
+        }.frame(width: w, height: h).clipShape(RoundedRectangle(cornerRadius: style.radius(10) * k, style: .continuous)).padding(
             hud.state == .drawing ? 8 * k : 0)
     }
 }
@@ -252,6 +273,11 @@ final class HUDController {
             defer { anchor = NSPoint(x: -9000, y: -9000) }  // never on the screen of the person using this Mac
         #endif
         p.hidesOnDeactivate = false
+        switch engine.store.config.tone {
+        case .auto: break
+        case .light: p.appearance = NSAppearance(named: .aqua)
+        case .dark: p.appearance = NSAppearance(named: .darkAqua)
+        }
         p.ignoresMouseEvents = true
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         // The place is chosen once per use, so the indicator doesn't wander.

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A small drawing of a taught shape. The dot marks where it starts.
 struct ShapeThumb: View {
-    var points: [CGPoint], width: CGFloat = 2, start = true
+    var points: [CGPoint], width: CGFloat = 2, start: CGFloat = 1.35, dots = false, sharp = false
     var body: some View {
         Canvas { g, size in
             guard points.count > 1 else { return }
@@ -17,10 +17,14 @@ struct ShapeThumb: View {
             }
             var path = Path()
             path.addLines(points.map(map))
-            g.stroke(path, with: .foreground, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-            if start {
+            g.stroke(
+                path, with: .foreground,
+                style: StrokeStyle(
+                    lineWidth: width, lineCap: sharp ? .butt : .round, lineJoin: sharp ? .miter : .round,
+                    dash: dots ? [0, width * 1.7] : []))
+            if start > 0 {
                 let p = map(points[0])
-                let r = width * 1.35
+                let r = width * start
                 g.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), with: .foreground)
             }
         }.accessibilityHidden(true)

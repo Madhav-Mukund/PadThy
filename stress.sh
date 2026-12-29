@@ -11,7 +11,7 @@ swiftc $HOW -module-cache-path "$T/cache" -D STRESS -swift-version 5 -target arm
 bad=0; SEED=${SEED:-$(date +%s)}
 t() { nice -n 10 "$B" --stress "$@"; r=$?; [ $r -gt 1 ] && echo "BAD  $*: stopped with code $r"; [ $r -ne 0 ] && bad=$((bad+1)); }
 F=300000; N=200000; U=1500; K=2000; O=40; C=1200; case "$Q" in quick) F=60000; N=30000; U=300; K=300; O=5; C=150;; memory|threads) F=60000; N=30000; U=250; K=100; O=5; C=300;; esac
-[ "$Q" = cost ] && { for c in none slide draw slideopen practice pad apps check frame look volume memory; do "$B" --stress cost $c; done; rm -rf "$T"; exit; }
+[ "$Q" = cost ] && { for c in none slide looks draw slideopen practice pad apps check frame look volume memory; do "$B" --stress cost $c; done; rm -rf "$T"; exit; }
 echo "seed $SEED"
 for c in nan inf huge count; do t touch $c; done
 for c in same cut noise oneBadShape oneBadApp newerVersion extreme oddShapes locked readOnly twice; do t settings $c; done

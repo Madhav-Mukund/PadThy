@@ -447,7 +447,7 @@ enum MapDelay: Double, Codable, CaseIterable, Identifiable {
 struct Config: Codable, Equatable {
     var on = true, key = HoldKey.rightCommand, layout = PadLayout(), sizes = PadSizes(), apps: [AppLayout] = [], shapes = PadShape.starters
     var oneHand = true, speed = 1.0, tick = TickStrength.light, place = HUDPlace.bottom, size = HUDSize.regular, map = MapDelay.normal,
-        strictness = 0.5, menuIcon = true, welcomed = false
+        strictness = 0.5, menuIcon = true, welcomed = false, look = PadLook.rim, tone = LookTone.auto
     init() {}
     init(from d: Decoder) throws {
         self.init()
@@ -467,6 +467,8 @@ struct Config: Codable, Equatable {
         strictness = c.read(.strictness, strictness, d)
         menuIcon = c.read(.menuIcon, menuIcon, d)
         welcomed = c.read(.welcomed, welcomed, d)
+        look = c.read(.look, look, d)
+        tone = c.read(.tone, tone, d)
         tidy()
     }
     static let speeds = 0.5...2.0, mostButtons = 8

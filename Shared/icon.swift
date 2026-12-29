@@ -1,5 +1,5 @@
 import AppKit
-// Draws both apps' icons: the same dark tile, with one part lit.
+// Draws both apps' icons: a dark tile, with one part lit.
 let kind = CommandLine.arguments[1]
 let out = CommandLine.arguments[2]
 func draw(_ px: Int) -> Data {
@@ -17,8 +17,10 @@ func draw(_ px: Int) -> Data {
     NSColor(srgbRed: 0.13, green: 0.14, blue: 0.16, alpha: 1).setFill()
     tile.fill()
     c.restoreGState()
+    let ours = kind == "padthy"
     NSGradient(colors: [
-        NSColor(srgbRed: 0.23, green: 0.25, blue: 0.28, alpha: 1), NSColor(srgbRed: 0.10, green: 0.11, blue: 0.13, alpha: 1),
+        ours ? NSColor(srgbRed: 0.333, green: 0.314, blue: 0.498, alpha: 1) : NSColor(srgbRed: 0.23, green: 0.25, blue: 0.28, alpha: 1),
+        ours ? NSColor(srgbRed: 0.145, green: 0.149, blue: 0.294, alpha: 1) : NSColor(srgbRed: 0.10, green: 0.11, blue: 0.13, alpha: 1),
     ])!.draw(in: tile, angle: -90)
     let lit = NSColor(srgbRed: 0.31, green: 0.83, blue: 0.72, alpha: 1)
     let quiet = NSColor.white.withAlphaComponent(0.16)
@@ -26,17 +28,26 @@ func draw(_ px: Int) -> Data {
         col.setFill()
         NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: h), xRadius: r, yRadius: r).fill()
     }
-    if kind == "padthy" {
-        // A trackpad seen from above, with its right edge lit two thirds of the way up.
-        bar(232, 292, 92, 356, 38, quiet)
-        bar(232, 672, 560, 76, 38, quiet)
-        bar(700, 292, 92, 356, 38, quiet)
-        bar(700, 292, 92, 236, 38, lit)
-        NSColor.white.withAlphaComponent(0.92).setStroke()
-        let p = NSBezierPath(ovalIn: NSRect(x: 422, y: 388, width: 180, height: 180))
-        p.lineWidth = 40
-        p.lineCapStyle = .round
-        p.stroke()
+    if ours {
+        // A trackpad with its left edge lit. The lit edge runs on below it, and the two together are a P.
+        let u: CGFloat = 824 / 124
+        func at(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: 100 + x * u, y: 924 - y * u) }
+        let bowl = NSBezierPath()
+        bowl.move(to: at(37, 34))
+        bowl.appendArc(from: at(90, 34), to: at(90, 80), radius: 14 * u)
+        bowl.appendArc(from: at(90, 80), to: at(37, 80), radius: 14 * u)
+        bowl.line(to: at(37, 80))
+        bowl.lineWidth = 11 * u
+        NSColor(srgbRed: 0.61, green: 0.61, blue: 0.72, alpha: 1).setStroke()
+        bowl.stroke()
+        let stem = NSBezierPath()
+        stem.move(to: at(37, 34))
+        stem.line(to: at(37, 94))
+        stem.lineWidth = 11 * u
+        stem.lineCapStyle = .round
+        c.setShadow(offset: .zero, blur: 46 * s, color: NSColor.white.withAlphaComponent(0.55).cgColor)
+        NSColor.white.setStroke()
+        stem.stroke()
     } else {
         for (i, h) in [0.42, 0.78, 0.58].enumerated() {
             let x = 292 + CGFloat(i) * 164

@@ -38,6 +38,22 @@ extension Stress {
             spin(0.4)
             paced("slide") { r.moved(p(127, wave($0))) }
             _ = hud
+        case "looks":
+            let hud = HUDController(r.e) { _ in }
+            r.press()
+            r.began(p(127, 41))
+            for l in PadLook.allCases {
+                r.store.config.look = l
+                spin(0.4)
+                let a = cpu()
+                for i in 0..<300 {
+                    r.moved(p(127, wave(i)))
+                    spin(0.008)
+                }
+                print(String(format: "slide in %@: %.3f ms a step", l.title, (cpu() - a) * 1000 / 300))
+            }
+            _ = hud
+            exit(0)
         case "draw":
             let hud = HUDController(r.e) { _ in }
             r.press()

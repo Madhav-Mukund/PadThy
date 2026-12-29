@@ -58,6 +58,7 @@ struct SettingsView: View {
             }
         case .shapes: ShapesPage(model: model, store: store)
         case .apps: AppsPage(model: model, store: store)
+        case .look: LookPage(model: model, store: store)
         case .feel: FeelPage(model: model, store: store)
         case .general: GeneralPage(model: model, store: store)
         case .check: CheckPage(model: model, store: store, run: CheckRun(model: model))
@@ -491,6 +492,88 @@ struct AppsPage: View {
 }
 
 // MARK: - Feel and General
+
+struct LookPage: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var store: Store
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            PageHead(title: "Look", text: "How the map and the cards look on your screen.")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), alignment: .leading, spacing: 16) {
+                ForEach(PadLook.allCases) { l in choice(l) }
+            }
+            Card {
+                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
+                    GridRow {
+                        Text("Light or dark")
+                        Picker("Light or dark", selection: $store.config.tone) { ForEach(LookTone.allCases) { Text($0.title).tag($0) } }
+                            .pickerStyle(.segmented).labelsHidden().fixedSize()
+                    }
+                }
+                Button("Show me") { model.engine.preview() }.buttonStyle(SmallButtonStyle()).disabled(store.config.place == .off)
+            }.font(.system(size: 12.5))
+        }
+    }
+    private func choice(_ l: PadLook) -> some View {
+        let on = store.config.look == l
+        return Button {
+            store.config.look = l
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                LookSample(look: l, dark: store.config.tone.dark(scheme), store: store).frame(height: 116).frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
+                    .padding(3)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(on ? Color.accentColor : .clear, lineWidth: 2.5)
+                    )
+                HStack(spacing: 5) {
+                    if on { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor) }
+                    Text(l.title)
+                }.font(.system(size: 13, weight: .semibold)).padding(.horizontal, 5).padding(.top, 3)
+                Text(l.note).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85).padding(
+                    .horizontal, 5
+                ).padding(.bottom, 5)
+            }
+        }.buttonStyle(RowButtonStyle(radius: 13)).accessibilityElement(children: .ignore).accessibilityLabel("\(l.title). \(l.note)")
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}
+/// The person's own pad in one look, small.
+struct LookSample: View {
+    var look: PadLook, dark: Bool
+    @ObservedObject var store: Store
+    var body: some View {
+        let s = LookStyle(look: look, dark: dark)
+        let c = store.config
+        let size = Pad.practice
+        let scale = 372 / size.width
+        let levels = Side.allCases.reduce(into: [Side: Double]()) { if c.layout[$1].kind.isLevel { $0[$1] = $1 == .left ? 0.78 : 0.62 } }
+        ZStack {
+            LinearGradient(colors: ground, startPoint: .top, endPoint: .bottom)
+            Group {
+                if s.classic {
+                    PadPicture(layout: c.layout, sizes: c.sizes, scale: scale, levels: levels, shapes: c.shapes)
+                } else {
+                    LookMap(style: s, layout: c.layout, sizes: c.sizes, size: size, scale: scale, levels: levels, shapes: c.shapes)
+                }
+            }.padding(s.inset).surface(s, s.radius(22), solid: true).fixedSize().scaleEffect(0.385).frame(width: 150, height: 98)
+        }.environment(\.colorScheme, dark ? .dark : .light).allowsHitTesting(false).accessibilityHidden(true)
+    }
+    private var ground: [Color] {
+        let x: (UInt32, UInt32)
+        switch look {
+        case .rim: x = dark ? (0x3A4A7C, 0xC08A93) : (0xBFC7F2, 0xF0D3DC)
+        case .tuner: x = dark ? (0x3B4244, 0x3B4244) : (0xC9CFCE, 0xC9CFCE)
+        case .fields: x = dark ? (0x5A3550, 0x5A3550) : (0xF3C9D6, 0xF3C9D6)
+        case .halftone: x = dark ? (0x3C4A85, 0x3C4A85) : (0xDDE3F6, 0xDDE3F6)
+        case .signpost: x = dark ? (0x4B504C, 0x4B504C) : (0xC5CBC6, 0xC5CBC6)
+        case .classic: x = dark ? (0x5B6570, 0x5B6570) : (0xB9C2CC, 0xB9C2CC)
+        }
+        return [Color(hex: x.0), Color(hex: x.1)]
+    }
+}
 
 struct FeelPage: View {
     @ObservedObject var model: AppModel

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case practice, pad, shapes, apps, feel, general, check
+    case practice, pad, shapes, apps, look, feel, general, check
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -16,6 +16,7 @@ enum Page: String, CaseIterable, Identifiable {
         case .pad: return "rectangle.split.3x1"
         case .shapes: return "scribble.variable"
         case .apps: return "square.grid.2x2"
+        case .look: return "paintpalette"
         case .feel: return "slider.horizontal.3"
         case .general: return "gearshape"
         case .check: return "checklist"
