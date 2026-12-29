@@ -23,15 +23,21 @@ enum Kit {
     }
     static func openURL(_ s: String) {
         #if !STRESS
-        if let u = URL(string: s) { NSWorkspace.shared.open(u) }
+            if let u = URL(string: s) { NSWorkspace.shared.open(u) }
         #endif
     }
-    static func copy(_ s: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s, forType: .string) }
+    static func copy(_ s: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(s, forType: .string)
+    }
 }
 
 extension Color {
     /// Orange that stays readable as text: plain orange is too pale on white.
-    static let warning = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .systemOrange : NSColor(srgbRed: 0.68, green: 0.32, blue: 0, alpha: 1) })
+    static let warning = Color(
+        nsColor: NSColor(name: nil) {
+            $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .systemOrange : NSColor(srgbRed: 0.68, green: 0.32, blue: 0, alpha: 1)
+        })
 }
 
 struct Surface: ViewModifier {
@@ -51,7 +57,9 @@ extension View {
     func surface(_ radius: CGFloat) -> some View { modifier(Surface(radius: radius)) }
     /// A crossfade that becomes a plain fade when Reduce Motion is on.
     func appear(from edge: UnitPoint = .top) -> some View {
-        transition(Motion.reduced ? .opacity : .asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: edge)), removal: .opacity))
+        transition(
+            Motion.reduced
+                ? .opacity : .asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: edge)), removal: .opacity))
     }
 }
 
@@ -60,15 +68,21 @@ struct RowButtonStyle: ButtonStyle {
     var radius: CGFloat = 8
     func makeBody(configuration: Configuration) -> some View { Face(c: configuration, radius: radius) }
     private struct Face: View {
-        let c: ButtonStyleConfiguration; let radius: CGFloat
+        let c: ButtonStyleConfiguration
+        let radius: CGFloat
         @State private var hover = false
         @Environment(\.isEnabled) private var enabled
         @Environment(\.isFocused) private var focused
         var body: some View {
             c.label
                 .contentShape(Rectangle())
-                .background(Color.primary.opacity(!enabled ? 0 : c.isPressed ? 0.14 : hover ? 0.07 : 0), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.accentColor, lineWidth: focused ? 2 : 0))
+                .background(
+                    Color.primary.opacity(!enabled ? 0 : c.isPressed ? 0.14 : hover ? 0.07 : 0),
+                    in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.accentColor, lineWidth: focused ? 2 : 0)
+                )
                 .opacity(enabled ? 1 : 0.45)
                 .animation(Motion.state, value: hover).animation(Motion.state, value: c.isPressed)
                 .onHover { hover = $0 }
@@ -81,7 +95,8 @@ struct SmallButtonStyle: ButtonStyle {
     var prominent = false, danger = false
     func makeBody(configuration: Configuration) -> some View { Face(c: configuration, prominent: prominent, danger: danger) }
     private struct Face: View {
-        let c: ButtonStyleConfiguration; let prominent: Bool, danger: Bool
+        let c: ButtonStyleConfiguration
+        let prominent: Bool, danger: Bool
         @State private var hover = false
         @Environment(\.isEnabled) private var enabled
         @Environment(\.isFocused) private var focused
@@ -93,7 +108,9 @@ struct SmallButtonStyle: ButtonStyle {
                 .font(.system(size: 11, weight: .medium)).lineLimit(1).fixedSize()
                 .padding(.horizontal, 9).frame(minWidth: 26, minHeight: 24)
                 .foregroundStyle(solid ? Color.white : Color.primary)
-                .background(base.opacity(solid ? (c.isPressed ? 0.75 : hover ? 0.88 : 1) : (c.isPressed ? 0.2 : hover ? 0.14 : 0.08)), in: shape)
+                .background(
+                    base.opacity(solid ? (c.isPressed ? 0.75 : hover ? 0.88 : 1) : (c.isPressed ? 0.2 : hover ? 0.14 : 0.08)), in: shape
+                )
                 .overlay(shape.inset(by: -2).strokeBorder(Color.accentColor.opacity(focused ? 0.7 : 0), lineWidth: 2))
                 .contentShape(Rectangle()).opacity(enabled ? 1 : 0.4)
                 .animation(Motion.state, value: hover).animation(Motion.state, value: c.isPressed)
@@ -108,17 +125,24 @@ struct ConfirmButton: View {
     @State private var asking: Bool
     @State private var token = 0
     init(_ title: String, confirm question: String, asking: Bool = false, action: @escaping () -> Void) {
-        self.title = title; self.question = question; self.action = action; _asking = State(initialValue: asking)
+        self.title = title
+        self.question = question
+        self.action = action
+        _asking = State(initialValue: asking)
     }
     var body: some View {
         HStack(spacing: 4) {
             if asking {
                 Button("Keep") { withAnimation(Motion.state) { asking = false } }.buttonStyle(SmallButtonStyle())
-                Button(question) { asking = false; action() }.buttonStyle(SmallButtonStyle(danger: true))
+                Button(question) {
+                    asking = false
+                    action()
+                }.buttonStyle(SmallButtonStyle(danger: true))
             } else {
                 Button(title) {
                     withAnimation(Motion.state) { asking = true }
-                    token += 1; let t = token
+                    token += 1
+                    let t = token
                     DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if t == token { withAnimation(Motion.state) { asking = false } } }
                 }.buttonStyle(SmallButtonStyle())
             }
@@ -132,9 +156,11 @@ struct EmptyNote<Actions: View>: View {
     @ViewBuilder var actions: Actions
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(.secondary).padding(.bottom, 2).accessibilityHidden(true)
+            Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(.secondary).padding(.bottom, 2)
+                .accessibilityHidden(true)
             Text(title).font(.system(size: 13, weight: .semibold))
-            Text(text).font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(
+                horizontal: false, vertical: true)
             HStack(spacing: 6) { actions }.padding(.top, 6)
         }
         .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 18)
@@ -150,10 +176,16 @@ final class WindowHost: NSObject, NSWindowDelegate {
     var onClose: () -> Void = {}
     func show<V: View>(title: String, size: NSSize, resizable: Bool = false, @ViewBuilder _ content: () -> V) {
         if window == nil {
-            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: resizable ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-            w.title = title; w.isReleasedWhenClosed = false; w.delegate = self
+            let w = NSWindow(
+                contentRect: NSRect(origin: .zero, size: size),
+                styleMask: resizable ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable, .miniaturizable],
+                backing: .buffered, defer: false)
+            w.title = title
+            w.isReleasedWhenClosed = false
+            w.delegate = self
             w.contentView = NSHostingView(rootView: AnyView(content()))
-            w.setContentSize(size); w.center()
+            w.setContentSize(size)
+            w.center()
             window = w
         }
         NSApp.setActivationPolicy(.regular)
@@ -166,15 +198,24 @@ final class WindowHost: NSObject, NSWindowDelegate {
     /// Only for a window that is closing under the mouse: the lift ends any drag going on, in whichever window it is.
     static func empty(_ w: NSWindow, pressed: Bool = NSEvent.pressedMouseButtons & 1 == 1) {
         if pressed, let h = w.contentView as? NSHostingView<AnyView> {
-            h.rootView = AnyView(EmptyView()); h.layoutSubtreeIfNeeded()
-            if let e = NSEvent.mouseEvent(with: .leftMouseUp, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0) { w.sendEvent(e) }
+            h.rootView = AnyView(EmptyView())
+            h.layoutSubtreeIfNeeded()
+            if let e = NSEvent.mouseEvent(
+                with: .leftMouseUp, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
+            {
+                w.sendEvent(e)
+            }
         }
         w.contentView = nil
     }
     func windowWillClose(_ notification: Notification) {
-        if let window { Self.empty(window) }; window = nil
+        if let window { Self.empty(window) }
+        window = nil
         onClose()
-        if !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) && $0 !== notification.object as? NSWindow }) { NSApp.setActivationPolicy(.accessory) }
+        if !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) && $0 !== notification.object as? NSWindow }) {
+            NSApp.setActivationPolicy(.accessory)
+        }
     }
 }
 
@@ -185,14 +226,21 @@ enum Picture {
         let host = NSHostingView(rootView: root)
         host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let s = size ?? host.fittingSize
-        let w = NSWindow(contentRect: NSRect(origin: NSPoint(x: -9000, y: -9000), size: s), styleMask: [.borderless], backing: .buffered, defer: false)
-        w.appearance = host.appearance; w.isReleasedWhenClosed = false; w.backgroundColor = dark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.82, alpha: 1)
-        w.contentView = host; host.layoutSubtreeIfNeeded()
+        let w = NSWindow(
+            contentRect: NSRect(origin: NSPoint(x: -9000, y: -9000), size: s), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.appearance = host.appearance
+        w.isReleasedWhenClosed = false
+        w.backgroundColor = dark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.82, alpha: 1)
+        w.contentView = host
+        host.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.12))
-        let px = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(s.width * 2), pixelsHigh: Int(s.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        let px = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(s.width * 2), pixelsHigh: Int(s.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
         px.size = s
         host.cacheDisplay(in: host.bounds, to: px)
         try? px.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-        w.contentView = nil; w.close()
+        w.contentView = nil
+        w.close()
     }
 }

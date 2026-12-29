@@ -20,7 +20,7 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 <br>
 
 > [!NOTE]
-> This is [Madhav-Mukund](https://github.com/Madhav-Mukund)'s fork of [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). It adds a [Track position](#move-through-a-song-or-video) slider for moving through music and videos. Everything else is the original.
+> This is [Madhav-Mukund](https://github.com/Madhav-Mukund)'s fork of [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). It adds a [Track position](#move-through-a-song-or-video) slider for moving through music and videos. It also helps when macOS needs Macropad to restart before a permission works. This version is developed separately, so please report problems with it [here](https://github.com/Madhav-Mukund/Macropad/issues).
 
 Macropad is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
 
@@ -97,7 +97,7 @@ A short introduction then takes you through the key, an edge, the map and your f
 | Mission Control, app windows, show desktop, lock screen | The buttons in most ready-made app layouts |
 | Opening an app, file or link, and running a Shortcut | |
 
-Macropad asks only when you add something from the right column. If you say no, the rest keeps working. From macOS 27 the permission has a longer name, and the app tells you which one to look for.
+Macropad asks only when you add something from the right column. If you say no, the rest keeps working. From macOS 27 the permission has a longer name, and the app tells you which one to look for. If you turned it on and nothing changed, Macropad offers to restart itself, because macOS sometimes needs that.
 
 ## A free alternative to paid trackpad apps
 
@@ -165,7 +165,7 @@ Reading finger positions uses a private part of macOS, and the App Store doesn't
 
 ## Privacy
 
-Macropad never goes online. It has no account and no analytics, and your settings stay in one file on your Mac. While you use your Mac, it sees that the hold key is down and that another key was pressed, never which one. The only keys it saves are the shortcuts you record yourself. Read the full policy in [PRIVACY.md](PRIVACY.md) or [on the web](https://irfanabdulhameed.vercel.app/macropad/privacy/).
+Macropad never goes online. It has no account and no analytics, and your settings stay in one file on your Mac. While you use your Mac, it sees that the hold key is down and that another key was pressed, never which one. The only keys it saves are the shortcuts you record yourself. Read the full policy in [PRIVACY.md](PRIVACY.md).
 
 ## Build it yourself
 
@@ -180,7 +180,7 @@ open Macropad.app
 
 | Command | What it does |
 |---|---|
-| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 310 checks |
+| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 315 checks |
 | `./stress.sh` | Tries to break the app. Hidden, and never touches your settings, sound or screens. Also `quick`, `memory`, `threads` and `cost` |
 | `./dmg.sh` | Packs the app into `dist/Macropad.dmg` |
 | `./pictures.sh` | Draws the pictures on this page from the app's own interface |

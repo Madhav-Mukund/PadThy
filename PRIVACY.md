@@ -1,8 +1,10 @@
 # Macropad privacy policy
 
-Owner: Irfan Abdul Hameed. Last updated: 28 December 2026.
+This policy covers [Madhav-Mukund's version of Macropad](https://github.com/Madhav-Mukund/Macropad). Owner: [Madhav-Mukund](https://github.com/Madhav-Mukund). Last updated: 29 December 2026.
 
-Read it on the web: https://irfanabdulhameed.vercel.app/macropad/privacy/
+Macropad was created by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who isn't responsible for this version.
+
+Read it on the web: https://github.com/Madhav-Mukund/Macropad/blob/main/PRIVACY.md
 
 ## In short
 
@@ -52,4 +54,4 @@ If this policy changes, the new version will be on this page with a new date at 
 
 ## Contact
 
-Open an issue at [github.com/irfanabdulhameed/Macropad/issues](https://github.com/irfanabdulhameed/Macropad/issues). Please don't put private information in a public issue. Say you want to talk privately, and we will find a way.
+Open an issue at [github.com/Madhav-Mukund/Macropad/issues](https://github.com/Madhav-Mukund/Macropad/issues). Please don't put private information in a public issue. Say you want to talk privately, and we will find a way.
