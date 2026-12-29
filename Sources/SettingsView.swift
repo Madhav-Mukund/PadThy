@@ -631,7 +631,7 @@ struct GeneralPage: View {
             Card {
                 Text("Open-source thanks").font(.system(size: 13, weight: .semibold))
                 Text(
-                    "\(appName) was created by Irfan Abdul Hameed, © 2026. Touch reading, holding the pointer and shape matching build on HoldPad, © 2026 Razgas. Monitor brightness follows m1ddc, © waydabber. All three use the MIT licence. Track position uses mediaremote-adapter, under the BSD licence."
+                    "\(appName) is based on Macropad by Irfan Abdul Hameed, © 2026. Touch reading, holding the pointer and shape matching build on HoldPad, © 2026 Razgas. Monitor brightness follows m1ddc, © waydabber. All three use the MIT licence. Track position uses mediaremote-adapter, under the BSD licence."
                 ).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if let u = Bundle.main.url(forResource: "Licences", withExtension: "txt") {
                     Button("Read the licences") { NSWorkspace.shared.open(u) }.buttonStyle(SmallButtonStyle())

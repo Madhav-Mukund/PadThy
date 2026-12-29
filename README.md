@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/macropad-icon.png" width="112" alt="Macropad app icon: a trackpad seen from above with its right edge lit">
+<img src="docs/images/padthy-icon.png" width="112" alt="PadThy app icon: a trackpad seen from above with its right edge lit">
 
-# Macropad: trackpad controls for Mac
+# PadThy: trackpad controls for Mac
 
 **Hold a key, and your Mac trackpad becomes a control pad.**<br>
 Volume and brightness on the edges, music buttons on top, shapes you draw in the middle.
@@ -11,7 +11,7 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 
 <br>
 
-<img src="docs/images/mac-trackpad-volume-brightness-gestures.webp" width="100%" alt="Macropad in use: holding the right command key turns the Mac trackpad into a control pad. A finger slides the right edge to raise the volume, taps Play/Pause at the top, then draws a circle to open Mission Control.">
+<img src="docs/images/mac-trackpad-volume-brightness-gestures.webp" width="100%" alt="PadThy in use: holding the right command key turns the Mac trackpad into a control pad. A finger slides the right edge to raise the volume, taps Play/Pause at the top, then draws a circle to open Mission Control.">
 
 <sub>The map shows on your screen when you hold the key and wait. The trackpad itself looks the same as always.</sub>
 
@@ -20,9 +20,9 @@ Volume and brightness on the edges, music buttons on top, shapes you draw in the
 <br>
 
 > [!NOTE]
-> This is [Madhav-Mukund](https://github.com/Madhav-Mukund)'s fork of [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). It adds a [Track position](#move-through-a-song-or-video) slider for moving through music and videos. It also helps when macOS needs Macropad to restart before a permission works. This version is developed separately, so please report problems with it [here](https://github.com/Madhav-Mukund/Macropad/issues).
+> PadThy, like the noodles. It's based on [Macropad](https://github.com/irfanabdulhameed/Macropad) by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed), who designed and built the original app. [Madhav-Mukund](https://github.com/Madhav-Mukund) develops PadThy separately and added the [Track position](#move-through-a-song-or-video) slider. Please report problems with PadThy [here](https://github.com/Madhav-Mukund/PadThy/issues), not to Irfan.
 
-Macropad is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
+PadThy is a free Mac app that adds controls to the trackpad you already have. Hold <kbd>right ⌘</kbd> and slide, tap or draw. Let go, and it's a normal trackpad again. Nothing happens while the key is up, so you don't set anything off by accident.
 
 ## Volume and brightness on the edges
 
@@ -46,13 +46,13 @@ In anything longer than ten minutes, the slide gets faster the further you go. M
 
 <img src="docs/images/mac-trackpad-shapes-you-draw.png" width="100%" alt="Four trackpad gestures that work from the start: a circle opens Mission Control, a tick opens Notes, a roof shows the app's windows, and a corner shows the desktop">
 
-Four shapes work from the start. Change what they do, or teach Macropad your own by drawing them a few times. A shape can open an app, a file or a link, run a Shortcut, press keys or type text.
+Four shapes work from the start. Change what they do, or teach PadThy your own by drawing them a few times. A shape can open an app, a file or a link, run a Shortcut, press keys or type text.
 
 ### It tells you what it saw
 
-When a drawing isn't clear, Macropad doesn't guess. It lays your line over the closest shape and asks. One click teaches it your way of drawing that shape.
+When a drawing isn't clear, PadThy doesn't guess. It lays your line over the closest shape and asks. One click teaches it your way of drawing that shape.
 
-<p align="center"><img width="440" src="docs/images/teach-a-trackpad-gesture.png" alt="Macropad isn't sure about a drawn tick. It shows the line over the closest shape with two buttons: This is a Tick, and New shape."></p>
+<p align="center"><img width="440" src="docs/images/teach-a-trackpad-gesture.png" alt="PadThy isn't sure about a drawn tick. It shows the line over the closest shape with two buttons: This is a Tick, and New shape."></p>
 
 ## A different pad for every app
 
@@ -63,8 +63,8 @@ Twelve layouts are ready to add: Safari, Chrome, Finder, Notes, Mail, Calendar, 
 ## Make it yours
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/images/macropad-settings-dark.png">
-<img src="docs/images/macropad-settings-light.png" width="100%" alt="Macropad settings: a picture of the trackpad where you click a part to change what it does">
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/padthy-settings-dark.png">
+<img src="docs/images/padthy-settings-light.png" width="100%" alt="PadThy settings: a picture of the trackpad where you click a part to change what it does">
 </picture>
 
 Click a part of the pad to change it, and drag a border to resize it. You can also:
@@ -76,17 +76,19 @@ Click a part of the pad to change it, and drag a border to resize it. You can al
 
 ## Install
 
-This fork has no ready-made download yet, so you build it on your own Mac. It takes a few commands and doesn't need Xcode.
+PadThy has no ready-made download yet, so you build it on your own Mac. It takes a few commands and doesn't need Xcode.
 
 1. Follow [Build it yourself](#build-it-yourself).
-2. If you already have Macropad, quit it. Then drag the new **Macropad** from the folder onto **Applications**.
+2. If you already have PadThy, quit it. Then drag the new **PadThy** from the folder onto **Applications**.
 
-Don't need Track position? The original has a [download](https://github.com/irfanabdulhameed/Macropad/releases/latest).
+Coming from Macropad? Turn off **Open at login** in it, quit it and move it to the Trash, because the two would react to the same touches. PadThy copies your Macropad settings the first time it starts.
+
+Don't need Track position? The original Macropad has a [download](https://github.com/irfanabdulhameed/Macropad/releases/latest).
 
 A short introduction then takes you through the key, an edge, the map and your first shape.
 
 > [!NOTE]
-> All of Macropad's features have been used on a real trackpad, on one Mac. To see what works on yours, open **Trackpad check** in the app. It goes through the parts one by one. Some music players may not respond.
+> All of PadThy's features have been used on a real trackpad, on one Mac. To see what works on yours, open **Trackpad check** in the app. It goes through the parts one by one. Some music players may not respond.
 
 ### What needs a permission, and what doesn't
 
@@ -97,21 +99,21 @@ A short introduction then takes you through the key, an edge, the map and your f
 | Mission Control, app windows, show desktop, lock screen | The buttons in most ready-made app layouts |
 | Opening an app, file or link, and running a Shortcut | |
 
-Macropad asks only when you add something from the right column. If you say no, the rest keeps working. From macOS 27 the permission has a longer name, and the app tells you which one to look for. If you turned it on and nothing changed, Macropad offers to restart itself, because macOS sometimes needs that.
+PadThy asks only when you add something from the right column. If you say no, the rest keeps working. From macOS 27 the permission has a longer name, and the app tells you which one to look for. If you turned it on and nothing changed, PadThy offers to restart itself, because macOS sometimes needs that.
 
 ## A free alternative to paid trackpad apps
 
-Looking for a free **BetterTouchTool alternative** for trackpad gestures, or a free **ZincWolf Trackpad alternative**? Here is how Macropad compares with the paid Mac apps people use for this.
+Looking for a free **BetterTouchTool alternative** for trackpad gestures, or a free **ZincWolf Trackpad alternative**? Here is how PadThy compares with the paid Mac apps people use for this.
 
-| Paid app | Price | What it's for | What you get with Macropad |
+| Paid app | Price | What it's for | What you get with PadThy |
 |---|---|---|---|
-| [BetterTouchTool](https://folivora.ai/) | $15, or $25 for lifetime updates | Customizing trackpads, mice and much more. It can do far more than Macropad | One ready-made pad with a map on screen, and little to set up |
+| [BetterTouchTool](https://folivora.ai/) | $15, or $25 for lifetime updates | Customizing trackpads, mice and much more. It can do far more than PadThy | One ready-made pad with a map on screen, and little to set up |
 | [ZincWolf Trackpad](https://zincwolf.app/trackpad) | $19.99 for one Mac, no trial | Hold a key for edge sliders, top buttons and a draw pad. Needs Accessibility | The same idea for free. Sliders, music buttons and starter shapes don't ask for that permission |
 | [EdgeBar](https://edgebar.xyz/)<br>[Haptiker](https://haptiker.app/)<br>[Slidr](https://setapp.com/apps/slidr) | $9<br>$7.99<br>from $4.99 | Sliding along the edges of the trackpad for volume, brightness and a few more controls | Edge sliders, plus a row of buttons, shapes you draw and a different layout for every app |
 
-Macropad doesn't move windows and doesn't add a middle click. If that's what you need, one of the paid apps is the better choice.
+PadThy doesn't move windows and doesn't add a middle click. If that's what you need, one of the paid apps is the better choice.
 
-<sub>Prices are from each maker's page or store listing on 25 December 2026. The names belong to their owners. Macropad isn't connected to any of them.</sub>
+<sub>Prices are from each maker's page or store listing on 25 December 2026. The names belong to their owners. PadThy isn't connected to any of them.</sub>
 
 ## Questions
 
@@ -128,7 +130,7 @@ Yes, if the monitor accepts it. Move the pointer to that monitor, hold right ⌘
 </details>
 
 <details>
-<summary><b>Does Macropad work with a Magic Trackpad?</b></summary>
+<summary><b>Does PadThy work with a Magic Trackpad?</b></summary>
 <br>
 It's made for the trackpad in a MacBook and for the Magic Trackpad. Open <b>Trackpad check</b> in the app to see what works with yours.
 </details>
@@ -154,7 +156,7 @@ Very little. The app is 2.1 MB and uses about 15 MB of memory while it waits, me
 <details>
 <summary><b>Is this a hardware macro pad?</b></summary>
 <br>
-No. A macro pad is a small extra keyboard. Macropad is an app that gives your Mac's trackpad the same kind of quick controls, with nothing to buy.
+No. A macro pad is a small extra keyboard. PadThy is an app that gives your Mac's trackpad the same kind of quick controls, with nothing to buy.
 </details>
 
 <details>
@@ -165,30 +167,30 @@ Reading finger positions uses a private part of macOS, and the App Store doesn't
 
 ## Privacy
 
-Macropad never goes online. It has no account and no analytics, and your settings stay in one file on your Mac. While you use your Mac, it sees that the hold key is down and that another key was pressed, never which one. The only keys it saves are the shortcuts you record yourself. Read the full policy in [PRIVACY.md](PRIVACY.md).
+PadThy never goes online. It has no account and no analytics, and your settings stay in one file on your Mac. While you use your Mac, it sees that the hold key is down and that another key was pressed, never which one. The only keys it saves are the shortcuts you record yourself. Read the full policy in [PRIVACY.md](PRIVACY.md).
 
 ## Build it yourself
 
 You need a Mac with Apple silicon, macOS 15 or later, and Apple's Command Line Tools (`xcode-select --install`). You don't need Xcode.
 
 ```bash
-git clone https://github.com/Madhav-Mukund/Macropad.git
-cd Macropad
+git clone https://github.com/Madhav-Mukund/PadThy.git
+cd PadThy
 ./build.sh
-open Macropad.app
+open PadThy.app
 ```
 
 | Command | What it does |
 |---|---|
-| `Macropad.app/Contents/MacOS/Macropad --selftest` | Runs 315 checks |
+| `PadThy.app/Contents/MacOS/PadThy --selftest` | Runs 319 checks |
 | `./stress.sh` | Tries to break the app. Hidden, and never touches your settings, sound or screens. Also `quick`, `memory`, `threads` and `cost` |
-| `./dmg.sh` | Packs the app into `dist/Macropad.dmg` |
+| `./dmg.sh` | Packs the app into `dist/PadThy.dmg` |
 | `./pictures.sh` | Draws the pictures on this page from the app's own interface |
 
 A build of your own is signed only for your Mac, and macOS forgets the Accessibility permission each time you build. To avoid that, sign with a certificate of your own: `SIGN_ID="name" ./build.sh`.
 
 ## License
 
-[MIT](LICENSE), by [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). The Track position slider was added in this fork by [Madhav-Mukund](https://github.com/Madhav-Mukund).
+[MIT](LICENSE). PadThy is based on [Macropad](https://github.com/irfanabdulhameed/Macropad), © 2026 [Irfan Abdul Hameed](https://github.com/irfanabdulhameed). The Track position slider was added by [Madhav-Mukund](https://github.com/Madhav-Mukund).
 
 Touch reading, holding the pointer and shape matching build on [HoldPad](https://github.com/Razgas/HoldPad) by Razgas. Monitor brightness follows [m1ddc](https://github.com/waydabber/m1ddc) by waydabber. Both are MIT too. Track position uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the BSD 3-Clause License. All their notices are in [Licences.txt](Resources/Licences.txt).

@@ -25,9 +25,9 @@ MainActor.assumeIsolated {
         save(Shapes(), out + "/mac-trackpad-shapes-you-draw.png"); save(Unsure(), out + "/teach-a-trackpad-gesture.png")
         save(Social(icon: NSImage(contentsOfFile: a[3])!), out + "/social-preview.png", round: 0)
         for d in [false, true] {
-            let p = "\(out)/macropad-settings-\(d ? "dark" : "light").png"
+            let p = "\(out)/padthy-settings-\(d ? "dark" : "light").png"
             Picture.save(SettingsPicture(page: .pad), size: SettingsView.size, dark: d, to: p); save(Framed(image: NSImage(contentsOfFile: p)!), p)
         }
     }
-    try? FileManager.default.removeItem(atPath: NSTemporaryDirectory() + "macropad-pictures-\(getpid())")
+    try? FileManager.default.removeItem(atPath: NSTemporaryDirectory() + "padthy-pictures-\(getpid())")
 }

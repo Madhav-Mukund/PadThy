@@ -2,8 +2,8 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-let appName = "Macropad"
-let privacyPolicy = "https://github.com/Madhav-Mukund/Macropad/blob/main/PRIVACY.md"
+let appName = "PadThy"
+let privacyPolicy = "https://github.com/Madhav-Mukund/PadThy/blob/main/PRIVACY.md"
 
 // MARK: - Keys
 
@@ -603,10 +603,11 @@ final class Store: ObservableObject {
     /// Used on the writer's queue: the file on disk has no copy yet and must not be replaced, and the last try to save failed.
     private var precious = false, unsaved = false
     private let writer = DispatchQueue(label: "settings", qos: .utility)
-    init(folder: String? = ProcessInfo.processInfo.environment["MACROPAD_HOME"]) {
+    init(folder: String? = ProcessInfo.processInfo.environment["PADTHY_HOME"]) {
         let base =
             folder.map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(appName)
+        if folder == nil { Self.bring(from: base.deletingLastPathComponent().appendingPathComponent("Macropad"), to: base) }
         url = base.appendingPathComponent("settings.json")
         config = Config()
         guard let d = try? Data(contentsOf: url) else {
@@ -633,6 +634,14 @@ final class Store: ObservableObject {
             }
         } catch { loadNote = "Your saved settings couldn't be read, so \(appName) started fresh. The old file is \(kept())." }
         problem = loadNote
+    }
+    /// The app was called Macropad before. Its settings are copied once, when there are none here yet, and stay where they were.
+    static func bring(from old: URL, to new: URL) {
+        let fm = FileManager.default
+        let mine = new.appendingPathComponent("settings.json")
+        guard !fm.fileExists(atPath: mine.path), let d = try? Data(contentsOf: old.appendingPathComponent("settings.json")) else { return }
+        try? fm.createDirectory(at: new, withIntermediateDirectories: true)
+        try? d.write(to: mine, options: .atomic)
     }
     private static func spare(_ base: URL, holding d: Data? = nil) -> URL {
         for n in 1...50 {

@@ -28,7 +28,7 @@ enum SelfTest {
                 print("FAIL  \(what)  \(got)")
             }
         }
-        let home = NSTemporaryDirectory() + "macropad-selftest-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-selftest-\(getpid())"
         defer { try? FileManager.default.removeItem(atPath: home) }
         let store = Store(folder: home)
         let runner = Runner()
@@ -113,6 +113,23 @@ enum SelfTest {
                 c.speed == 2 && c.sizes.side == 8 && c.layout.buttons.map(\.label) == ["Mine", "Mute"] && c.shapes.map(\.name) == ["Kept"],
                 "one unreadable thing takes nothing else along", c.shapes.map(\.name))
             check(s.problem != nil && FileManager.default.fileExists(atPath: odd + "/settings-unreadable.json"), "and the old file is kept")
+        }
+        do {
+            let fm = FileManager.default
+            let old = URL(fileURLWithPath: home + "-old")
+            let new = URL(fileURLWithPath: home + "-new")
+            defer { for u in [old, new] { try? fm.removeItem(at: u) } }
+            Store.bring(from: old, to: new)
+            check(!fm.fileExists(atPath: new.path), "with no Macropad settings, nothing is copied")
+            try? fm.createDirectory(at: old, withIntermediateDirectories: true)
+            let was = Data(#"{"speed":1.5}"#.utf8)
+            try? was.write(to: old.appendingPathComponent("settings.json"))
+            Store.bring(from: old, to: new)
+            check(Store(folder: new.path).config.speed == 1.5, "Macropad's settings come along")
+            check((try? Data(contentsOf: old.appendingPathComponent("settings.json"))) == was, "and Macropad keeps its own")
+            try? Data(#"{"speed":0.75}"#.utf8).write(to: new.appendingPathComponent("settings.json"))
+            Store.bring(from: old, to: new)
+            check(Store(folder: new.path).config.speed == 0.75, "settings that are already here are never replaced")
         }
         for _ in 0..<2 {
             look(0, after: 0.03)
@@ -740,7 +757,7 @@ enum SelfTest {
     static func run(_ dir: String) {
         Kit.flat = true
         try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        let home = NSTemporaryDirectory() + "macropad-snapshots-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-snapshots-\(getpid())"
         defer { try? FileManager.default.removeItem(atPath: home) }
         func make(_ edit: (inout Config) -> Void = { _ in }) -> (Store, Engine, AppModel) {
             try? FileManager.default.removeItem(atPath: home)
@@ -925,7 +942,7 @@ enum LiveCheck {
         var out = ""
         func log(_ s: String) {
             out += s + "\n"
-            if let p = ProcessInfo.processInfo.environment["MACROPAD_LOG"] { try? out.write(toFile: p, atomically: true, encoding: .utf8) }
+            if let p = ProcessInfo.processInfo.environment["PADTHY_LOG"] { try? out.write(toFile: p, atomically: true, encoding: .utf8) }
         }
         func after(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
         if CommandLine.arguments.contains("--entrance") {
@@ -938,7 +955,7 @@ enum LiveCheck {
         }
         // Quits in the same moment as a change. Only with settings of its own, never with someone's real ones.
         if CommandLine.arguments.contains("--quit") {
-            if ProcessInfo.processInfo.environment["MACROPAD_HOME"] != nil {
+            if ProcessInfo.processInfo.environment["PADTHY_HOME"] != nil {
                 after(2) {
                     d.store.config.speed = 1.25
                     NSApp.terminate(nil)

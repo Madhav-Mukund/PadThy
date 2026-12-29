@@ -34,7 +34,7 @@ final class FakeMedia: MediaSource {
 /// The track position: one jump per gesture, on lift, and never into the wrong thing.
 enum MediaTest {
     static func run(_ check: (Bool, String, Any) -> Void) {
-        let home = NSTemporaryDirectory() + "macropad-mediatest-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-mediatest-\(getpid())"
         defer { try? FileManager.default.removeItem(atPath: home) }
         try? FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
         func make() -> (Engine, FakeMedia) {

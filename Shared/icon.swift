@@ -26,7 +26,7 @@ func draw(_ px: Int) -> Data {
         col.setFill()
         NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: h), xRadius: r, yRadius: r).fill()
     }
-    if kind == "macropad" {
+    if kind == "padthy" {
         // A trackpad seen from above, with its right edge lit two thirds of the way up.
         bar(232, 292, 92, 356, 38, quiet)
         bar(232, 672, 560, 76, 38, quiet)

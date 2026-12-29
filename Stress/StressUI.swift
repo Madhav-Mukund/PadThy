@@ -48,7 +48,7 @@ extension Stress {
         ]
         var last = ""
         signal(SIGTRAP) { _ in _exit(98) }
-        let file = NSTemporaryDirectory() + "macropad-stress-last.txt"
+        let file = NSTemporaryDirectory() + "padthy-stress-last.txt"
         var biggest = 0.0
         var slow = ""
         spin(0.3)

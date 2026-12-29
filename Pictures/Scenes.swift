@@ -57,7 +57,7 @@ struct PadScene: View {
 /// One of the app's cards, drawn in the state it is in.
 @MainActor struct HUDCard: View {
     var state: HUDState, layout = PadLayout(), trail: [CGPoint] = [], scale: CGFloat = 1, on = 1.0, top = true
-    static let store: Store = { let s = Store(folder: NSTemporaryDirectory() + "macropad-pictures-\(getpid())"); var c = Config(); c.welcomed = true; s.config = c; return s }()
+    static let store: Store = { let s = Store(folder: NSTemporaryDirectory() + "padthy-pictures-\(getpid())"); var c = Config(); c.welcomed = true; s.config = c; return s }()
     var body: some View {
         let hud = HUDModel(); hud.state = state; hud.layout = layout; hud.trail = trail; hud.levels = [.left: 0.8, .right: 0.64]
         return HUDView(hud: hud, store: Self.store).fixedSize().padding(-HUDController.margin).scaleEffect(scale, anchor: .topLeading).opacity(on).offset(y: 6 * (1 - on)).environment(\.colorScheme, .dark)
@@ -195,7 +195,7 @@ struct Social: View {
             Look.ground
             Image(nsImage: icon).resizable().interpolation(.high).frame(width: 84, height: 84).offset(x: 36, y: 38)
             VStack(alignment: .leading, spacing: 12) {
-                Text("Macropad").font(Look.title(46)).tracking(-1)
+                Text("PadThy").font(Look.title(46)).tracking(-1)
                 Text("Turn your Mac trackpad\ninto a control pad.").font(.system(size: 19, weight: .medium)).lineSpacing(3)
             }.foregroundStyle(Look.ink).offset(x: 44, y: 148)
             PadScene(width: 344, levels: [.left: 0.8, .right: 0.64], finger: CGPoint(x: 123, y: 42)).offset(x: 268, y: 48)

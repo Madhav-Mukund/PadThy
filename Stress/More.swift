@@ -163,7 +163,7 @@ extension Stress {
     /// A disk with no room left, on a small pretend disk.
     static func fullDisk() -> Never {
         limit(90, "full disk")
-        let base = NSTemporaryDirectory() + "macropad-stress-\(getpid())"
+        let base = NSTemporaryDirectory() + "padthy-stress-\(getpid())"
         let vol = base + "-disk"
         let fm = FileManager.default
         try? fm.createDirectory(atPath: vol, withIntermediateDirectories: true)
@@ -181,7 +181,7 @@ extension Stress {
             try? fm.removeItem(atPath: vol)
             finish("full disk", "done")
         }
-        guard run("create", "-size", "4m", "-fs", "HFS+", "-volname", "macropad-stress", "-quiet", base) == 0,
+        guard run("create", "-size", "4m", "-fs", "HFS+", "-volname", "padthy-stress", "-quiet", base) == 0,
             run("attach", base + ".dmg", "-nobrowse", "-quiet", "-mountpoint", vol) == 0
         else {
             bad("the pretend disk couldn't be made", "")

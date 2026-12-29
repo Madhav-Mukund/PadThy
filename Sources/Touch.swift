@@ -35,7 +35,7 @@ final class TouchSource {
     private(set) var starts = 0
     #if STRESS
         /// Lets a test behave as if a trackpad were connected.
-        var pretend = ProcessInfo.processInfo.environment["MACROPAD_PRETEND"] != nil { didSet { changed() } }
+        var pretend = ProcessInfo.processInfo.environment["PADTHY_PRETEND"] != nil { didSet { changed() } }
         var connected: Bool { pretend || !devices.isEmpty }
     #else
         var connected: Bool { !devices.isEmpty }

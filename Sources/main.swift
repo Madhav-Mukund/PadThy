@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Two copies would fight over the pointer.
         if let id = Bundle.main.bundleIdentifier,
             let other = NSRunningApplication.runningApplications(withBundleIdentifier: id).first(where: { $0 != .current }),
-            env["MACROPAD_HOME"] == nil
+            env["PADTHY_HOME"] == nil
         {
             other.activate()
             NSApp.terminate(nil)
@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.restarted = true
             showSettings(.general)
             model.asking = true
-        } else if !touch.connected, !openedAtLogin, env["MACROPAD_LIVE"] == nil {
+        } else if !touch.connected, !openedAtLogin, env["PADTHY_LIVE"] == nil {
             showSettings(.practice)
         }
         if CommandLine.arguments.contains("--livecheck") { LiveCheck.run(self) }
@@ -130,7 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The keyboard is only looked at while that could lead to something: the Mac is awake, and there is a trackpad to use or a window that shows the key.
     /// The rest of the time nothing runs at all.
     private func syncWatcher() {
-        let wanted = !touch.asleep && env["MACROPAD_NOKEY"] == nil && (model.windows > 0 || (store.config.on && touch.connected))
+        let wanted = !touch.asleep && env["PADTHY_NOKEY"] == nil && (model.windows > 0 || (store.config.on && touch.connected))
         guard wanted != watcher.running else { return }
         if wanted {
             watcher.start()

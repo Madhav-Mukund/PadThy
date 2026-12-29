@@ -1,4 +1,5 @@
-Macropad uses work from these open-source projects.
+PadThy is based on Macropad by Irfan Abdul Hameed, under the MIT licence in the LICENSE file.
+It also uses work from these open-source projects.
 
 HoldPad, https://github.com/Razgas/HoldPad
 

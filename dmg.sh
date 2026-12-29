@@ -1,7 +1,7 @@
 #!/bin/sh
-# Packs Macropad.app into dist/Macropad.dmg, the file people download. APP=some/Macropad.app ./dmg.sh packs another copy.
+# Packs PadThy.app into dist/PadThy.dmg, the file people download. APP=some/PadThy.app ./dmg.sh packs another copy.
 set -e
-cd "$(dirname "$0")"; APP="${APP:-Macropad.app}"; codesign --verify --strict "$APP"
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir -p "$T/Macropad" dist; ditto "$APP" "$T/Macropad/Macropad.app"; ln -s /Applications "$T/Macropad/Applications"
-hdiutil create -volname Macropad -srcfolder "$T/Macropad" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov -quiet dist/Macropad.dmg
-hdiutil verify -quiet dist/Macropad.dmg; echo "Made $PWD/dist/Macropad.dmg, $(du -h dist/Macropad.dmg | cut -f1 | tr -d ' ')"
+cd "$(dirname "$0")"; APP="${APP:-PadThy.app}"; codesign --verify --strict "$APP"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir -p "$T/PadThy" dist; ditto "$APP" "$T/PadThy/PadThy.app"; ln -s /Applications "$T/PadThy/Applications"
+hdiutil create -volname PadThy -srcfolder "$T/PadThy" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov -quiet dist/PadThy.dmg
+hdiutil verify -quiet dist/PadThy.dmg; echo "Made $PWD/dist/PadThy.dmg, $(du -h dist/PadThy.dmg | cut -f1 | tr -d ' ')"

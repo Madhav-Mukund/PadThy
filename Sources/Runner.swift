@@ -69,7 +69,7 @@ final class Runner {
             self?.recent.insert(a, at: 0)
         }
     }
-    /// In practice, shortcuts are shown but not pressed: they would land in Macropad's own window.
+    /// In practice, shortcuts are shown but not pressed: they would land in PadThy's own window.
     func run(_ a: PadAction, practice: Bool = false) -> Problem? {
         if a.kind.needsPermission && !practice && !allowed() { return .permission }
         if a.kind == .keys, a.combo == nil { return .reason("No shortcut set yet") }

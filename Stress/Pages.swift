@@ -228,6 +228,9 @@ extension Stress {
             w.busy = { gate.busy }
             w.tick = { x, t in
                 got += 1
+                // The real pointer isn't part of the pretend keyboard: moving it would make the pad step aside, as it should.
+                var x = x
+                x.mouse = .zero
                 r.e.look(x, t)
             }
             w.start()
@@ -394,7 +397,7 @@ extension Stress {
             asked += 1
             return asked % 2 == 0 ? URL(fileURLWithPath: "/System/Applications/Notes.app") : nil
         }
-        let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-stress-\(getpid())"
         let which = Int(seed % 5)
         let name = ["pad", "shapes", "apps", "feel", "practice"][which]
         func apps() {
@@ -525,11 +528,11 @@ extension Stress {
     /// The whole app through sleep, screens off and other people signing in, in any order.
     static func life(_ n: Int, _ seed: UInt64) -> Never {
         limit(Double(n) * 0.1 + 60, "sleep and wake")
-        let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-stress-\(getpid())"
         try? FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
         try? #"{"welcomed":true,"menuIcon":false}"#.write(toFile: home + "/settings.json", atomically: true, encoding: .utf8)
-        setenv("MACROPAD_HOME", home, 1)
-        setenv("MACROPAD_LIVE", "1", 1)
+        setenv("PADTHY_HOME", home, 1)
+        setenv("PADTHY_LIVE", "1", 1)
         NSApplication.shared.setActivationPolicy(.prohibited)
         let a = AppDelegate()
         let spy = SpyPointer()

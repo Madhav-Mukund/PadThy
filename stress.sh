@@ -1,9 +1,9 @@
 #!/bin/sh
-# Tries to break Macropad. Hidden: no windows on screen, no real pointer, speakers, screens, keys or saved settings.
+# Tries to break PadThy. Hidden: no windows on screen, no real pointer, speakers, screens, keys or saved settings.
 # ./stress.sh            a few minutes     ./stress.sh quick   under a minute     ./stress.sh memory|threads   Apple's memory and thread checkers
 # ./stress.sh cost       not a test: what a slide, a drawing, an open window and one look at the keyboard cost, in processor time
-cd "$(dirname "$0")"; T="${TMPDIR:-/tmp}/macropad-stress-build"; [ "$(df -k "$HOME" | tail -1 | awk '{print $4}')" -gt 2000000 ] || { echo "Less than 2 GB free on this disk. Building the test could fill it, so nothing was started."; exit 1; }
-mkdir -p "$T"; B="$T/Macropad"; HOW="-O -wmo"; Q=$1
+cd "$(dirname "$0")"; T="${TMPDIR:-/tmp}/padthy-stress-build"; [ "$(df -k "$HOME" | tail -1 | awk '{print $4}')" -gt 2000000 ] || { echo "Less than 2 GB free on this disk. Building the test could fill it, so nothing was started."; exit 1; }
+mkdir -p "$T"; B="$T/PadThy"; HOW="-O -wmo"; Q=$1
 # The memory checker hoards freed memory, which looks like a leak in the test that opens and closes everything. So it may keep only a little.
 export ASAN_OPTIONS=quarantine_size_mb=4:thread_local_quarantine_size_kb=64
 case "$Q" in memory) HOW="-Onone -g -sanitize=address";; threads) HOW="-Onone -g -sanitize=thread";; esac

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Tries to break Macropad. Only compiled by stress.sh, never part of the app.
+/// Tries to break PadThy. Only compiled by stress.sh, never part of the app.
 /// Nothing here touches the real pointer, speakers, screens, keys or saved settings.
 struct Dice: RandomNumberGenerator {
     var x: UInt64
@@ -720,7 +720,7 @@ enum Stress {
 
     static func settings(_ c: String) -> Never {
         limit(c == "noise" ? 90 : 15, "settings \(c)")
-        let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-stress-\(getpid())"
         let file = home + "/settings.json"
         let fm = FileManager.default
         try? fm.createDirectory(atPath: home, withIntermediateDirectories: true)
@@ -1077,7 +1077,7 @@ enum Stress {
             print(String(format: "      comparing with %d shapes of 8 drawings: %.1f ms closed, %.1f ms open", n, t, t2))
             if n == 50, t > 50 { bad("fifty shapes make lifting slow", String(format: "%.0f ms", t)) }
         }
-        let home = NSTemporaryDirectory() + "macropad-stress-\(getpid())"
+        let home = NSTemporaryDirectory() + "padthy-stress-\(getpid())"
         let s = Store(folder: home)
         s.config.shapes = (0..<50).map { i in
             PadShape(name: "S\(i)", action: PadAction(.none), samples: Array(repeating: Recognizer.resample(PadShape.circle), count: 8))
